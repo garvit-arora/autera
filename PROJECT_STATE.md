@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Expanded Knowledge, Verification, Repositories, Approvals, Budget, and Settings into detailed dashboard pages backed by membership-scoped PostgreSQL queries. Knowledge supports plain-text notes and full-text passage search. Verification presents task requirements, plans, and recorded results separately. Budget shows account balances and ledger entries.
+
 - Replaced the Sky Tear demo copy with Autera product copy. Signup requires explicit policy consent and stores its timestamp. The builder uses a black workspace with a centered empty-state composer, Enter to send, and up to seven visible lines before scrolling. Repositories, Knowledge, Verification, Budget, Approvals and Settings display real membership-scoped or account-scoped data. AI setup help covers local direct providers and Netlify Gateway activation.
 
 - Moved organization setup into a standalone dark onboarding page with its own progress rail and three steps. The authenticated native form fallback still submits all setup fields to the existing organization API.
@@ -50,6 +52,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Signed-in local smoke test rendered all six detailed pages. The native note form saved and indexed a test note, and PostgreSQL search returned it for a matching passage while excluding it for an unrelated query. Typecheck, lint, and all 12 tests passed.
 
 - Applied `0004_signup_policy_acceptance` locally. Verified that signup rejects missing consent, accepted consent is read from PostgreSQL, and a newly created organization’s budget appears in the dashboard. The local landing and six scoped views returned successfully. No live AI request was made without provider credentials.
 

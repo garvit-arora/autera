@@ -450,6 +450,29 @@ button, input, textarea, select { font: inherit; }
 .builder-prompt-help { min-height: 20px; margin: 6px 0 0; text-align: center; color: #999; font-size: .78rem; }
 .builder-prompt-help a { color: #c6d0ff; text-decoration: underline; text-underline-offset: 3px; }
 .studio-shell :is(.builder-thread, .studio-sidebar, .code-stage, .artifact-editor) { scrollbar-width: thin; scrollbar-color: #525252 #111; }
+.workspace-record-group + .workspace-record-group { margin-top: 14px; }
+.workspace-record-note { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+.workspace-record-group .empty { min-height: 105px; }
+.workspace-record + .workspace-record { border-top: 1px solid var(--line); }
+.workspace-record summary { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; }
+.workspace-record summary::-webkit-details-marker { display: none; }
+.workspace-record summary::before { content: "+"; color: var(--muted); }
+.workspace-record[open] summary::before { content: "−"; }
+.workspace-record summary:hover { background: #191919; }
+.workspace-record summary > span:first-of-type { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+.workspace-record summary strong { display: block; font-size: .95rem; }
+.workspace-record summary small { color: var(--muted); }
+.workspace-record summary .tag { white-space: normal; }
+.workspace-record dl { margin: 0; padding: 8px 18px 16px; }
+.workspace-record dl div { display: grid; grid-template-columns: minmax(120px, .25fr) minmax(0, 1fr); gap: 12px; padding: 8px 0; font-size: .875rem; }
+.workspace-record dt { color: var(--muted); }
+.workspace-record dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.workspace-search { margin-bottom: 16px; }
+.workspace-search label { display: block; margin-bottom: 6px; font-size: .875rem; color: var(--muted); }
+.workspace-search > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.workspace-search input { flex: 1 1 190px; min-width: 0; max-width: 440px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.workspace-note-form { margin-bottom: 16px; }
+@media (max-width: 500px) { .workspace-record dl div { grid-template-columns: 1fr; gap: 3px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
