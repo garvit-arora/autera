@@ -60,7 +60,10 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
       model: input.model,
       response_format: { type: "json_object" },
       temperature: 0,
-      messages: [{ role: "system", content: input.system }, { role: "user", content: input.prompt }]
+      messages: [
+        { role: "system", content: `${input.system}\nReturn one JSON object matching this schema:\n${JSON.stringify(z.toJSONSchema(input.schema))}` },
+        { role: "user", content: input.prompt }
+      ]
     });
     const content = response.choices[0]?.message.content;
     if (!content) throw new Error(`${this.kind} returned no structured content`);

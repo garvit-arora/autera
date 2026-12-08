@@ -31,6 +31,8 @@ GitHub App minimal permissions depend on enabled operations: repository metadata
 
 ## AI provider examples
 
+Netlify AI Gateway can be used from Netlify Dev once the linked project has had a production deploy and belongs to an eligible plan. For a project that has never deployed, configure a direct provider in the local server environment instead. Put keys in the ignored root `.env` when using Netlify Dev, then restart the server. See the [Netlify AI Gateway overview](https://docs.netlify.com/build/ai-gateway/overview/).
+
 OpenRouter:
 
 ```dotenv

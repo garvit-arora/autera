@@ -19,12 +19,16 @@ export async function POST(request: Request) {
   if (forbidden) return forbidden;
   try {
     const { fields, nativeForm } = await readAuthBody(request);
+    const acceptance = z.object({ acceptedPolicies: z.union([z.literal("yes"), z.literal(true)]) }).safeParse(fields);
+    if (!acceptance.success) {
+      return Response.json({ error: { code: "policy_acceptance_required", message: "Accept the usage policies to create an account." } }, { status: 400 });
+    }
     const input = SignupSchema.parse(fields);
     assertSessionConfigured();
     const passwordHash = await hash(input.password, 12);
     const [user] = await database()<[{ id: string; email: string; name: string }]>`
-      INSERT INTO users (email, name, password_hash, github_username)
-      VALUES (${input.email}, ${input.name}, ${passwordHash}, ${input.githubUsername || null})
+      INSERT INTO users (email, name, password_hash, github_username, usage_policies_accepted_at)
+      VALUES (${input.email}, ${input.name}, ${passwordHash}, ${input.githubUsername || null}, now())
       ON CONFLICT (email) DO NOTHING RETURNING id, email, name
     `;
     if (!user) return Response.json({ error: { code: "email_exists", message: "An account already exists for that email" } }, { status: 409 });

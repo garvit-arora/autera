@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, Code2, Copy, Download, Eye, FileCode2, LoaderCircle, Paperclip, Pencil, Send, X } from "lucide-react";
 
@@ -15,7 +15,7 @@ type Message = {
 const previewPolicy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; form-action \'none\'; base-uri \'none\'">';
 const maxFileSize = 1024 * 1024;
 
-export function ProductBuilder({ organizations }: { organizations: Array<{ id: string; name: string }> }) {
+export function ProductBuilder({ organizations, inferenceReady }: { organizations: Array<{ id: string; name: string }>; inferenceReady: boolean }) {
   const [mode, setMode] = useState<"code" | "preview">("code");
   const [artifact, setArtifact] = useState<Artifact>();
   const [prompt, setPrompt] = useState("");
@@ -25,12 +25,22 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
   const [editing, setEditing] = useState(false);
   const [fileError, setFileError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const promptInput = useRef<HTMLTextAreaElement>(null);
   const organization = organizations[0];
+  const canSend = Boolean(organization) && inferenceReady && prompt.trim().length >= 20 && !busy;
+  const empty = messages.length === 0;
+
+  useLayoutEffect(() => {
+    const field = promptInput.current;
+    if (!field || CSS.supports("field-sizing", "content")) return;
+    field.style.height = "auto";
+    field.style.height = field.scrollHeight + "px";
+  }, [prompt]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = prompt.trim();
-    if (!organization || value.length < 20 || busy) return;
+    if (!organization || !canSend) return;
 
     setMessages(current => [...current, { role: "user", text: value }]);
     setPrompt("");
@@ -47,6 +57,7 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
       setMessages(current => [...current, { role: "assistant", text: summary + " · Tasks proposed: " + (result.tasks?.length ?? 0) + ".", state: "success" }]);
     } catch (cause) {
       setMessages(current => [...current, { role: "assistant", text: cause instanceof Error ? cause.message : "Objective compilation failed", state: "error" }]);
+      setPrompt(current => current || value);
     } finally {
       setBusy(false);
     }
@@ -110,7 +121,7 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
 
   return (
     <main className={"builder-workspace " + (artifact ? "canvas-open" : "canvas-closed")}>
-      <section className="builder-chat" aria-label="Product conversation">
+      <section className={empty ? "builder-chat builder-empty" : "builder-chat"} aria-label="Product conversation">
         <header className="builder-pane-head">
           <div><strong>Product workspace</strong>{organization && <span>{organization.name}</span>}</div>
           {!organization && <Link href="/onboarding">Set up organization</Link>}
@@ -136,10 +147,17 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
             {busy && <p className="thinking"><LoaderCircle size={15}/>Compiling objective…</p>}
           </div>
         </div>
+        <div className="builder-compose-area">
+        {empty && <h1>What can I help you with?</h1>}
         <form className="builder-composer" onSubmit={event => { void submit(event); }}>
-          <textarea value={prompt} onChange={event => setPrompt(event.target.value)}
-            placeholder={organization ? "Describe what you want to build…" : "Set up an organization to send objectives"}
-            aria-label="Product prompt" disabled={!organization} minLength={20} maxLength={8000} rows={3}/>
+          <textarea ref={promptInput} value={prompt} onChange={event => setPrompt(event.target.value)}
+            onKeyDown={event => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (canSend) event.currentTarget.form?.requestSubmit();
+            }}
+            placeholder="Describe what you want to build…"
+            aria-label="Product prompt" aria-describedby="builder-prompt-help" minLength={20} maxLength={8000} rows={1}/>
           {fileError && <p className="builder-file-error" role="alert">{fileError}</p>}
           <div>
             <input ref={fileInput} type="file" accept=".html,.htm,text/html" hidden onChange={event => {
@@ -148,11 +166,16 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
               if (file) void attachFile(file);
             }}/>
             <button className="builder-attach" type="button" onClick={() => fileInput.current?.click()} aria-label="Attach HTML file" title="Attach HTML file"><Paperclip size={18}/></button>
-            <button className="composer-send" type="submit" disabled={!organization || prompt.trim().length < 20 || busy} aria-label="Send prompt">
+            <button className="composer-send" type="submit" disabled={!canSend} aria-label="Send prompt">
               {busy ? <LoaderCircle size={18}/> : <Send size={18}/>}
             </button>
           </div>
         </form>
+        <p id="builder-prompt-help" className="builder-prompt-help">{!organization
+          ? <Link href="/onboarding">Set up an organization to send objectives</Link>
+          : !inferenceReady ? <Link href="/docs#local-ai">Connect an AI provider to send objectives</Link>
+            : prompt.length > 0 && prompt.trim().length < 20 ? "Use at least 20 characters." : "Enter to send · Shift+Enter for a new line"}</p>
+        </div>
       </section>
       {artifact && <section className="builder-canvas" aria-label={artifact.name + " code and preview"}>
         <header className="canvas-head">

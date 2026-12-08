@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halden — All-in-One CRM for Sales Teams</title>
+<title>Autera — AI engineering workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap">
@@ -105,20 +105,20 @@ footer a:hover{text-decoration:underline}
     <canvas aria-hidden="true"></canvas>
     <nav class="nav" aria-label="Main navigation">
       <div class="nav-box">
-        <a class="wordmark" href="/"><i aria-hidden="true"></i>Halden</a>
+        <a class="wordmark" href="/"><i aria-hidden="true"></i>Autera</a>
         <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><i></i><i></i></button>
-        <div class="nav-menu" id="nav-menu" hidden><a href="#features">Features</a><a href="/login">Sign In</a><a href="#contact">Contact Sales</a></div>
+        <div class="nav-menu" id="nav-menu" hidden><a href="#features">Features</a><a href="/login">Sign In</a><a href="#contact">Get Started</a></div>
       </div>
-      <div class="nav-links"><a class="sign-in" href="/login">Sign In</a><a class="cta" href="#contact">Contact Sales</a></div>
+      <div class="nav-links"><a class="sign-in" href="/login">Sign In</a><a class="cta" href="#contact">Get Started</a></div>
     </nav>
     <div class="hint">Move to tear the sky</div>
   </section>
   <section class="intro">
-    <div class="social"><div class="avatars" aria-hidden="true"><i class="avatar" style="--pos:0% 0%;--delay:0ms"></i><i class="avatar" style="--pos:100% 0%;--delay:70ms"></i><i class="avatar" style="--pos:0% 100%;--delay:140ms"></i><i class="avatar" style="--pos:100% 100%;--delay:210ms"></i></div><p>Used by 1,000+ sales teams</p></div>
-    <h1><span class="line"><span>All-in-One CRM</span></span><span class="line"><span>for Sales Teams</span></span></h1>
+    <div class="social"><div class="avatars" aria-hidden="true"><i class="avatar" style="--pos:0% 0%;--delay:0ms"></i><i class="avatar" style="--pos:100% 0%;--delay:70ms"></i><i class="avatar" style="--pos:0% 100%;--delay:140ms"></i><i class="avatar" style="--pos:100% 100%;--delay:210ms"></i></div><p>An AI workspace for engineering teams</p></div>
+    <h1><span class="line"><span>From engineering goals</span></span><span class="line"><span>to actionable tasks</span></span></h1>
   </section>
-  <div class="logos" aria-label="Orbita, Quillhub, Bascule, tessera, MONOROW, INTERLOCK and clove"><div class="logo-track" aria-hidden="true"></div></div>
-  <section class="features" id="features" aria-label="CRM features">
+  <div class="logos" aria-label="Objectives, Tasks, Workforce, Sessions, Budgets, Verification, and Approvals"><div class="logo-track" aria-hidden="true"></div></div>
+  <section class="features" id="features" aria-label="Autera features">
     <div class="feature-text">
       <div class="tabs" role="tablist" aria-label="Features" data-reveal><span class="tab-indicator"></span><span class="progress"><i></i></span></div>
       <div class="feature-copy" data-reveal style="--reveal-delay:70ms"><div id="feature-panel" role="tabpanel" tabindex="0"><h2></h2><p></p></div></div>
@@ -131,10 +131,10 @@ footer a:hover{text-decoration:underline}
   </section>
   <section class="sky night" id="contact" data-reveal>
     <canvas aria-hidden="true"></canvas>
-    <h2><span class="line"><span>Turn Data Into</span></span><span class="line"><span>Decisions</span></span></h2>
-    <div class="night-bottom"><p>Every call, email and deal in one place, so the next move is always obvious.</p><a class="cta" href="/signup">Contact Sales</a></div>
+    <h2><span class="line"><span>Bring your next</span></span><span class="line"><span>engineering goal</span></span></h2>
+    <div class="night-bottom"><p>Create a workspace, connect your AI provider, and turn your first objective into a plan your team can review.</p><a class="cta" href="/signup">Create an account</a></div>
   </section>
-  <footer><span>© 2026 Halden Labs</span><span><a href="/docs">Privacy</a> · <a href="/docs">Terms</a> · <a href="/api/v1/health">Status</a></span></footer>
+  <footer><span>© 2026 Autera</span><span><a href="/docs">Documentation</a> · <a href="/api/v1/health">Status</a></span></footer>
 </main>
 <script>
 const asset = (id, width, quality) => {
@@ -162,7 +162,7 @@ menuPanel.addEventListener("click", () => setMenu(false));
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !menuPanel.hidden) { setMenu(false); menu.focus(); }
 });
-const logos = ["⊙ Orbita", "◈ Quillhub", "◴ Bascule", "tessera", "MONOROW", "▥ INTERLOCK", "∞ clove"];
+const logos = ["Objectives", "Tasks", "Workforce", "Sessions", "Budgets", "Verification", "Approvals"];
 for (const word of [...logos, ...logos, ...logos]) {
   const cell = document.createElement("span");
   cell.className = "logo-cell";
@@ -178,10 +178,10 @@ const reveal = new IntersectionObserver(entries => {
 document.querySelectorAll("[data-reveal]").forEach(element => reveal.observe(element));
 
 const features = [
-  ["Outreach", "Enhanced your team productivity", "Halden is an advanced analytics tools provide insights into team performance, engagement, and satisfaction.", ["Insights","Engagement","Performance","Satisfaction"], "Interactions", [14,56,74,100,74,56,56], 2, 60],
-  ["Automation", "Automate the busywork away", "Sequences, reminders and hand-offs run on their own, so reps spend the day talking to customers.", ["Sequences","Reminders","Routing","Hand-offs"], "Tasks saved", [40,48,62,70,96,30,22], 4, 38],
-  ["Analytics", "See the whole pipeline clearly", "Live dashboards show where every deal stands and which ones need attention before the week is out.", ["Forecasts","Dashboards","Win rates","Cohorts"], "Pipeline", [30,44,58,88,72,90,64], 3, 50],
-  ["Integrations", "Plug into the tools you use", "Calendar, inbox, calls and billing connect in a click and stay in sync without a single spreadsheet.", ["Calendar","Inbox","Telephony","Billing"], "Syncs", [52,92,66,60,78,36,44], 1, 30]
+  ["Planning", "Start with an objective", "Connect an AI provider to turn an engineering brief into proposed tasks with dependencies and verification criteria.", ["Objectives","Task proposals","Dependencies","Acceptance criteria"], "Example plan", [14,56,74,100,74,56,56], 2, 60],
+  ["Workforce", "Define who does the work", "Set up an organization with a configurable workforce, spending limits, and an Engineering Director.", ["Organizations","Memberships","Worker limits","Model assignments"], "Illustration", [40,48,62,70,96,30,22], 4, 38],
+  ["Evidence", "Review the evidence", "Inspect recorded sessions, verification results, and factory versions in one workspace as records become available.", ["Sessions","Execution events","Verification","Factory versions"], "Illustration", [30,44,58,88,72,90,64], 3, 50],
+  ["Models", "Choose your inference provider", "Configure OpenRouter or Tinker for local development, or use Netlify AI Gateway on an eligible deployed project.", ["OpenRouter","Tinker","Netlify AI Gateway","Model selection"], "Illustration", [52,92,66,60,78,36,44], 1, 30]
 ];
 const tabs = document.querySelector(".tabs");
 const panel = document.querySelector("#feature-panel");
@@ -229,7 +229,7 @@ function show(index, initial = false) {
   const update = () => {
     panel.querySelector("h2").textContent = heading;
     panel.querySelector("p").textContent = description;
-    items.innerHTML = labels.map((label, i) => '<div class="feature-item"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="' + paths[i] + '"/></svg><div>' + label + '<small>Small description in here</small></div></div>').join("");
+    items.innerHTML = labels.map((label, i) => '<div class="feature-item"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="' + paths[i] + '"/></svg><div>' + label + '</div></div>').join("");
     bars.forEach((bar, i) => {
       bar.style.setProperty("--height", values[i] + "%");
       bar.classList.toggle("active", i === selected);
