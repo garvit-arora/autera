@@ -4,14 +4,12 @@ import { useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { AtSignIcon, ChevronLeftIcon, Grid2x2PlusIcon, LockKeyholeIcon } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "./button";
 import { Input } from "./input";
 
 export function AuthPage({ mode = "login" }: { mode?: "login" | "signup" }) {
   const signup = mode === "signup";
   const failure = signup ? "Account creation failed" : "Sign in failed";
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -28,8 +26,7 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "signup" }) {
       });
       const result = await response.json() as { error?: { message?: string } };
       if (!response.ok) throw new Error(result.error?.message ?? failure);
-      router.push(signup ? "/onboarding" : "/app/builder");
-      router.refresh();
+      window.location.replace("/app/builder");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : failure);
     } finally {
@@ -55,17 +52,20 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "signup" }) {
           <p className="text-base text-[#6d7077]">{signup ? "Set up your Autera profile." : "Sign in to your Autera organization."}</p>
         </div>
 
-        <form className="space-y-3" onSubmit={(event)=>{void submit(event);}}>
+        <form className="space-y-3" method="post" action={`/api/v1/auth/${mode}`} onSubmit={(event)=>{void submit(event);}}>
           {signup && <label className="block space-y-1.5 text-sm font-medium text-[#383a40]">
             <span>Full name</span>
             <Input name="name" required autoComplete="name" minLength={2} maxLength={100} />
           </label>}
-          <div><label className="mb-1.5 block text-sm font-medium text-[#383a40]" htmlFor="login-email">Work email</label><div className="relative"><Input id="login-email" name="email" placeholder="you@company.com" className="peer ps-10" type="email" autoComplete="email" required/><AtSignIcon className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-[#8b8d93]" aria-hidden="true"/></div></div>
+          <div><label className="mb-1.5 block text-sm font-medium text-[#383a40]" htmlFor="login-email">Work email</label><Input id="login-email" name="email" placeholder="you@company.com" type="email" autoComplete="email" required/></div>
           {signup && <label className="block space-y-1.5 text-sm font-medium text-[#383a40]">
             <span>GitHub username <span className="font-normal text-[#6d7077]">(optional)</span></span>
-            <Input name="githubUsername" placeholder="octocat" autoCapitalize="none" spellCheck={false}
-              maxLength={39} pattern="[A-Za-z0-9]+(?:\x2d[A-Za-z0-9]+)*"
-              title="Use letters, numbers, and single hyphens between them." />
+            <span className="relative block">
+              <Input name="githubUsername" placeholder="octocat" className="ps-10" autoCapitalize="none" spellCheck={false}
+                maxLength={39} pattern="[A-Za-z0-9]+(?:\x2d[A-Za-z0-9]+)*"
+                title="Use letters, numbers, and single hyphens between them." />
+              <AtSignIcon className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-[#8b8d93]" aria-hidden="true"/>
+            </span>
           </label>}
           <div><label className="mb-1.5 block text-sm font-medium text-[#383a40]" htmlFor="login-password">Password</label><div className="relative"><Input id="login-password" name="password" placeholder={signup ? "At least 12 characters" : "Your password"} className="peer ps-10" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={signup ? 12 : undefined} required/><LockKeyholeIcon className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-[#8b8d93]" aria-hidden="true"/></div></div>
           {error&&<div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}

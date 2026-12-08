@@ -9,9 +9,11 @@ const cookieName = "autera_session";
 
 function key(): Uint8Array {
   const value = process.env.AUTH_SECRET;
-  if (!value || value.length < 32) throw new Error("AUTH_SECRET must contain at least 32 characters");
+  if (!value || value.length < 32) throw new Error("Authentication is not configured. Set AUTH_SECRET to at least 32 characters.");
   return new TextEncoder().encode(value);
 }
+
+export function assertSessionConfigured(): void { key(); }
 
 export async function createSession(session: Session): Promise<void> {
   const token = await new SignJWT(session).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("7d").setSubject(session.userId).sign(key());

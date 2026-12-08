@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Check, Code2, Copy, Download, Eye, FileCode2, LoaderCircle, Mic, MoreHorizontal, Paperclip, Play, RotateCcw, Send, Share2, Sparkles, X } from "lucide-react";
+import { Check, Code2, Copy, Download, Eye, FileCode2, LoaderCircle, Send, X } from "lucide-react";
 
 const starterCode = `<!doctype html>
 <html lang="en">
@@ -34,6 +34,7 @@ const starterCode = `<!doctype html>
 </html>`;
 
 type Message = { role: "assistant" | "user"; text: string; state?: "error" | "success"; artifact?: string };
+const highlightedCode = starterCode.split(/("[^"]*"|<\/?[\w!]+|#[\da-fA-F]{3,8}\b|[\w-]+(?=:))/g);
 
 export function ProductBuilder({ organizations }: { organizations: Array<{ id: string; name: string }> }) {
   const [mode, setMode] = useState<"code" | "preview">("code");
@@ -43,7 +44,6 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
   const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: "I prepared a first-pass web starter. Open the artifact below to inspect its code or preview, then describe what you want to change.", artifact: "Autera — Landing page" }]);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const preview = useMemo(() => starterCode, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,8 +60,7 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
       const response = await fetch("/api/v1/objectives/compile", { method: "POST", headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() }, body: JSON.stringify({ organizationId: organizations[0].id, title: value.slice(0, 120), statement: value.length >= 20 ? value : `${value}. Build this as a production-ready web product with accessible responsive behavior.`, priority: 50 }) });
       const result = await response.json() as { tasks?: unknown[]; objective?: { summary?: string }; error?: { message?: string } };
       if (!response.ok) throw new Error(result.error?.message ?? "Objective compilation failed");
-      const artifact = `${value.slice(0, 42)}${value.length > 42 ? "…" : ""} — Web product`;
-      setMessages((current) => [...current, { role: "assistant", text: `${result.objective?.summary ?? "Objective compiled"} ${result.tasks?.length ?? 0} verified tasks are ready in Task Factory. Open the artifact to inspect the current web starter.`, state: "success", artifact }]);
+      setMessages((current) => [...current, { role: "assistant", text: `${result.objective?.summary ?? "Objective compiled"} · Tasks proposed: ${result.tasks?.length ?? 0}.`, state: "success" }]);
     } catch (cause) {
       setMessages((current) => [...current, { role: "assistant", text: cause instanceof Error ? cause.message : "Objective compilation failed", state: "error" }]);
     } finally { setBusy(false); }
@@ -73,18 +72,16 @@ export function ProductBuilder({ organizations }: { organizations: Array<{ id: s
 
   return <main className={`builder-workspace ${canvasOpen ? "canvas-open" : "canvas-closed"}`}>
     <section className="builder-chat" aria-label="Product conversation">
-      <header className="builder-pane-head"><div><strong>Product workspace</strong><span>{organizations[0]?.name ?? "Setup required"}</span></div><div className="builder-head-actions"><button type="button" aria-label="Share project" title="Share project"><Share2 size={17}/></button><button type="button" aria-label="More options" title="More options"><MoreHorizontal size={18}/></button></div></header>
+      <header className="builder-pane-head"><div><strong>Product workspace</strong>{organizations[0] && <span>{organizations[0].name}</span>}</div>{!organizations.length && <Link href="/onboarding">Set up organization</Link>}</header>
       <div className="builder-thread">
-        <div className="builder-intro"><span><Sparkles size={16}/>Autera builder</span><h1>Build your product on the web.</h1><p>Describe the experience in plain language. Autera turns it into a governed objective with traceable tasks.</p></div>
         <div className="message-list" aria-live="polite">{messages.map((message, index) => <div className={`builder-message ${message.role} ${message.state ?? ""}`} key={`${message.role}-${index}`}>{message.role === "assistant" && <span className="message-avatar">A</span>}<div><strong>{message.role === "assistant" ? "Autera" : "You"}</strong><p>{message.text}</p>{message.artifact && <button className={`artifact-card ${canvasOpen && activeArtifact === message.artifact ? "open" : ""}`} type="button" onClick={() => toggleArtifact(message.artifact!)} aria-expanded={canvasOpen && activeArtifact === message.artifact}><span className="artifact-icon"><Code2 size={22}/></span><span><strong>{message.artifact}</strong><small>{canvasOpen && activeArtifact === message.artifact ? "Click to close" : "Click to open code and preview"}</small></span></button>}{message.state === "success" && <Link href="/app/tasks">Open Task Factory</Link>}</div></div>)}{busy && <div className="builder-message assistant"><span className="message-avatar">A</span><div><strong>Autera</strong><p className="thinking"><LoaderCircle size={15}/>Compiling with your configured AI Gateway…</p></div></div>}</div>
       </div>
-      <form className="builder-composer" onSubmit={(event) => { void submit(event); }}><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Describe what you want to build…" aria-label="Product prompt" rows={3}/><div><span><button type="button" aria-label="Attach context" title="Attach context" disabled><Paperclip size={18}/></button><button type="button" aria-label="Voice input" title="Voice input" disabled><Mic size={18}/></button></span><button className="composer-send" type="submit" disabled={!prompt.trim() || busy} aria-label="Send prompt">{busy ? <LoaderCircle size={18}/> : <Send size={18}/>}</button></div></form>
-      <p className="builder-disclaimer">Objectives use real configured services. Autera never invents execution results.</p>
+      <form className="builder-composer" onSubmit={(event) => { void submit(event); }}><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Describe what you want to build…" aria-label="Product prompt" rows={3}/><div><button className="composer-send" type="submit" disabled={!prompt.trim() || busy} aria-label="Send prompt">{busy ? <LoaderCircle size={18}/> : <Send size={18}/>}</button></div></form>
     </section>
     {canvasOpen && <section className="builder-canvas" aria-label={`${activeArtifact} code and preview`}>
       <header className="canvas-head"><div className="mode-switch" role="group" aria-label="Canvas mode"><button className={mode === "code" ? "active" : ""} onClick={() => setMode("code")} type="button"><Code2 size={16}/>Code</button><button className={mode === "preview" ? "active" : ""} onClick={() => setMode("preview")} type="button"><Eye size={16}/>Preview</button></div><div className="canvas-actions"><span className="canvas-status"><span/>Starter ready</span><button type="button" onClick={() => void copyCode()} aria-label="Copy code" title="Copy code">{copied ? <Check size={17}/> : <Copy size={17}/>}</button><button type="button" onClick={downloadCode} aria-label="Download HTML" title="Download HTML"><Download size={17}/></button><button type="button" onClick={() => setCanvasOpen(false)} aria-label="Close artifact" title="Close artifact"><X size={18}/></button></div></header>
-      <div className="file-tabs"><span className="active"><FileCode2 size={15}/>index.html</span><span><Play size={14}/>{activeArtifact}</span><button type="button" aria-label="Reset starter" title="Reset starter"><RotateCcw size={15}/></button></div>
-      {mode === "code" ? <div className="code-stage"><div className="code-lines" aria-hidden="true">{starterCode.split("\n").map((_, index) => <span key={index}>{index + 1}</span>)}</div><pre><code>{starterCode}</code></pre></div> : <div className="preview-stage"><div className="preview-browser"><span/><span/><span/><div>autera.local/preview</div></div><iframe title="Autera starter preview" sandbox="" srcDoc={preview}/></div>}
+      <div className="file-tabs"><span className="active"><FileCode2 size={15}/>index.html</span></div>
+      {mode === "code" ? <div className="code-stage"><div className="code-lines" aria-hidden="true">{starterCode.split("\n").map((_, index) => <span key={index}>{index + 1}</span>)}</div><pre><code>{highlightedCode.map((token, index) => index % 2 ? <span key={index} className={token.startsWith("<") ? "code-tag" : token.startsWith('"') ? "code-string" : "code-value"}>{token}</span> : token)}</code></pre></div> : <div className="preview-stage"><div className="preview-browser"><span/><span/><span/><div>Starter preview</div></div><iframe title="Autera starter preview" sandbox="" srcDoc={starterCode}/></div>}
     </section>}
   </main>;
 }

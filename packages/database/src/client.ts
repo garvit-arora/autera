@@ -4,7 +4,8 @@ import postgres, { type Sql } from "postgres";
 let client: Sql | undefined;
 
 function connectionString(): string {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const explicitUrl = process.env.DATABASE_URL?.trim();
+  if (explicitUrl) return explicitUrl;
   if (process.env.NETLIFY_DB_URL || process.env.NETLIFY) return getConnectionString();
   throw new Error("Database is not configured. Set DATABASE_URL locally or provision Netlify Database.");
 }

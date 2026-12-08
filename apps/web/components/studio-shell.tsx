@@ -1,7 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  Activity, BadgeCheck, BookOpen, Boxes, ChevronDown, CircleDollarSign, FlaskConical,
-  FolderKanban, GitBranch, LayoutDashboard, MessageSquareText, Plus, Settings, ShieldCheck, Users,
+  Activity, BadgeCheck, BookOpen, Boxes, CircleDollarSign, FlaskConical,
+  GitBranch, LayoutDashboard, MessageSquareText, Plus, Search, Settings, ShieldCheck, Users,
 } from "lucide-react";
 
 const navigation = [
@@ -11,24 +15,39 @@ const navigation = [
   ["Verification", "/app/verification", BadgeCheck], ["Evolution Lab", "/app/evolution", FlaskConical],
 ] as const;
 
-export function StudioShell({ children, organizationName = "No organization" }: { children: React.ReactNode; organizationName?: string }) {
+const workspaceLinks = [
+  { title: "Product workspace", detail: "Chat, code and preview", href: "/app/builder", icon: MessageSquareText },
+  { title: "Task Factory", detail: "Compiled objectives", href: "/app/tasks", icon: Boxes },
+  { title: "Agent sessions", detail: "Execution evidence", href: "/app/sessions", icon: Activity },
+];
+
+export function StudioShell({ children, organizationName }: { children: React.ReactNode; organizationName?: string }) {
+  const pathname = usePathname();
+  const [filter, setFilter] = useState("");
+  const visibleLinks = workspaceLinks.filter(({title, detail}) =>
+    `${title} ${detail}`.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
   return <div className="studio-shell">
     <aside className="studio-rail" aria-label="Primary navigation">
       <Link className="rail-logo" href="/app/builder" aria-label="Autera builder">A</Link>
-      <nav>{navigation.map(([label, href, Icon], index) => <Link className={`rail-link ${index === 0 ? "active" : ""}`} href={href} key={href} aria-label={label} title={label}><Icon size={19}/></Link>)}</nav>
+      <nav>{navigation.map(([label, href, Icon]) => {
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return <Link className={`rail-link ${active ? "active" : ""}`} href={href} key={href} aria-current={active ? "page" : undefined} aria-label={label} title={label}><Icon size={19}/></Link>;
+      })}</nav>
       <div className="rail-bottom"><Link className="rail-link" href="/app/approvals" aria-label="Approvals" title="Approvals"><ShieldCheck size={19}/></Link><Link className="rail-link" href="/app/settings" aria-label="Settings" title="Settings"><Settings size={19}/></Link><span className="rail-avatar" aria-label="Current account">AU</span></div>
     </aside>
     <aside className="studio-sidebar">
-      <div className="studio-brand"><span>Autera</span><span className="studio-plan">LOCAL</span></div>
-      <button className="workspace-select" type="button"><span><span className="workspace-avatar">{organizationName.charAt(0).toUpperCase() || "A"}</span>{organizationName}</span><ChevronDown size={15}/></button>
-      <div className="studio-section-head"><span>Projects</span><FolderKanban size={16}/></div>
-      <Link className="new-project-link" href="/app/tasks/new"><Plus size={16}/>New project</Link>
-      <div className="studio-section-head"><span>Chats</span><ChevronDown size={15}/></div>
-      <div className="chat-period">Today</div>
-      <Link className="chat-row active" href="/app/builder"><MessageSquareText size={16}/><span><strong>Product workspace</strong><small>Build, inspect and ship</small></span></Link>
-      <div className="chat-period">Operations</div>
-      <Link className="chat-row" href="/app/tasks"><Boxes size={16}/><span><strong>Task Factory</strong><small>Compiled objectives</small></span></Link>
-      <Link className="chat-row" href="/app/sessions"><Activity size={16}/><span><strong>Agent sessions</strong><small>Execution evidence</small></span></Link>
+      <div className="studio-brand">Autera</div>
+      <label className="studio-filter"><Search size={16} aria-hidden="true"/><input type="search" aria-label="Filter workspace" placeholder="Filter workspace" value={filter} onChange={event => setFilter(event.target.value)}/></label>
+      <div className="studio-section-head">{organizationName ?? "Workspace"}</div>
+      <nav className="workspace-links" aria-label="Workspace">
+        {visibleLinks.map(({title, detail, href, icon: Icon}) => {
+          const active = pathname === href;
+          return <Link key={href} className={`chat-row ${active ? "active" : ""}`} aria-current={active ? "page" : undefined} href={href}><Icon size={17}/><span><strong>{title}</strong><small>{detail}</small></span></Link>;
+        })}
+        {visibleLinks.length === 0 && <p className="chat-period">No matching workspace items.</p>}
+      </nav>
+      <Link className="new-project-link" href={organizationName ? "/app/tasks/new" : "/onboarding"}><Plus size={16}/>{organizationName ? "New objective" : "Set up organization"}</Link>
       <div className="studio-sidebar-foot"><Link href="/app/budget"><CircleDollarSign size={16}/>Budget & usage</Link><Link href="/docs"><BookOpen size={16}/>Documentation</Link></div>
     </aside>
     <div className="studio-main">{children}</div>

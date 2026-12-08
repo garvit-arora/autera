@@ -1,8 +1,8 @@
 import { hash } from "bcryptjs";
 import { z } from "zod";
 import { database } from "@autera/database";
-import { createSession } from "@/lib/session";
-import { apiError } from "@/lib/http";
+import { assertSessionConfigured, createSession } from "@/lib/session";
+import { apiError, readAuthBody, rejectCrossOriginAuth } from "@/lib/http";
 
 const githubUsername = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 const SignupSchema = z.object({
@@ -15,8 +15,12 @@ const SignupSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const forbidden = rejectCrossOriginAuth(request);
+  if (forbidden) return forbidden;
   try {
-    const input = SignupSchema.parse(await request.json());
+    const { fields, nativeForm } = await readAuthBody(request);
+    const input = SignupSchema.parse(fields);
+    assertSessionConfigured();
     const passwordHash = await hash(input.password, 12);
     const [user] = await database()<[{ id: string; email: string; name: string }]>`
       INSERT INTO users (email, name, password_hash, github_username)
@@ -25,6 +29,7 @@ export async function POST(request: Request) {
     `;
     if (!user) return Response.json({ error: { code: "email_exists", message: "An account already exists for that email" } }, { status: 409 });
     await createSession({ userId: user.id, email: user.email, name: user.name });
+    if (nativeForm) return new Response(null, { status: 303, headers: { Location: "/app/builder" } });
     return Response.json({ user: { id: user.id, email: user.email, name: user.name } }, { status: 201 });
   } catch (error) { return apiError(error); }
 }

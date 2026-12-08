@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Moved the @ prefix to the GitHub username field and replaced auth input focus rings with a background change. Signup and login now lead to the builder, with a native POST fallback that keeps credentials out of URLs. The builder has filterable workspace navigation, a compact conversation pane, and highlighted code in the artifact panel.
+
 - Unified `/login` and `/signup` under the same AuthPage layout. Login exposes email and password. Signup collects full name, email, password, and an optional self-reported GitHub username. Migration `0003_github_username` stores the handle separately from verified OAuth identity.
 
 - Made the Halden Sky Tear brief the default public landing page through a root rewrite to `apps/web/public/sky-tear.html`. The standalone page uses the seven supplied asset URLs, a custom WebGL shader, animated feature tabs and a reduced-motion fallback. The Next.js app uses a shared GSAP scroll setup and short builder entrance transitions.
@@ -36,6 +38,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Signup-to-builder smoke test on Netlify Dev returned 201 and the authenticated dashboard returned 200. Native form login redirected to the dashboard. The running dev process uses a generated session secret and Netlify’s local database proxy.
 
 - Auth form update: typecheck, lint, and all 12 tests passed. Both local routes returned the expected form fields, and Netlify applied `0003_github_username` to the local development database.
 
