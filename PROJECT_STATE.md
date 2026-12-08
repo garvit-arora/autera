@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Unified `/login` and `/signup` under the same AuthPage layout. Login exposes email and password. Signup collects full name, email, password, and an optional self-reported GitHub username. Migration `0003_github_username` stores the handle separately from verified OAuth identity.
+
 - Made the Halden Sky Tear brief the default public landing page through a root rewrite to `apps/web/public/sky-tear.html`. The standalone page uses the seven supplied asset URLs, a custom WebGL shader, animated feature tabs and a reduced-motion fallback. The Next.js app uses a shared GSAP scroll setup and short builder entrance transitions.
 
 - Inspected workspace: it was empty and not a Git repository.
@@ -34,6 +36,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Auth form update: typecheck, lint, and all 12 tests passed. Both local routes returned the expected form fields, and Netlify applied `0003_github_username` to the local development database.
 
 - Sky Tear and motion pass: `npm run typecheck`, `npm test` (12 tests), and `npm run build` passed. Inline JavaScript passed `node --check`. The local homepage returned HTTP 200 with Halden copy and the shader source. Browser visual QA was blocked by Windows sandbox startup.
 
