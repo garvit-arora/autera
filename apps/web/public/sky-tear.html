@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden — All-in-One CRM for Sales Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..500&display=swap">
+<style>
+:root{--blue:#2b8bf2;--hover:#1f78dc;--ink:#14161c;--muted:#7b7f8a;--line:#e6e7ea;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#bdbdbd;color:var(--ink);font:16px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+.sheet{max-width:1480px;margin:auto;padding:6px;background:white}
+h1,h2{margin:0;font:340 1em/1 "Newsreader","Iowan Old Style",Georgia,serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sky{position:relative;isolation:isolate;overflow:hidden;background:#4ba5f0 var(--sky) center/cover}
+.hero{height:clamp(440px,46.6vw,calc(100svh - 12px))}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y;z-index:-1}
+.nav{position:absolute;inset:16px 14px auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:500;letter-spacing:-.03em}
+.wordmark i{width:20px;height:20px;background:var(--ink);border-radius:100% 0 0}
+.nav-box{position:relative;width:min(344px,56vw);height:52px;padding:3px 3px 3px 14px;background:white;display:flex;align-items:center;justify-content:space-between}
+.menu{width:46px;height:46px;background:var(--blue);display:grid;place-content:center;gap:5px}
+.menu i{width:18px;height:1px;background:white;transition:transform .25s var(--ease)}
+.menu:hover i:first-child{transform:translateY(-2px)}
+.menu:hover i:last-child{transform:translateY(2px)}
+.nav-menu{position:absolute;inset:calc(100% + 4px) 0 auto;background:white;padding:10px 14px}
+.nav-menu a{display:block;padding:8px 0}
+.nav-links{display:flex;align-items:center;gap:25px;color:white}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 32px;background:var(--blue);color:white;font-weight:500;white-space:nowrap;transition:background .25s var(--ease),color .25s var(--ease)}
+.cta:hover{background:var(--hover)}
+.hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:white;font-size:11px;text-transform:uppercase;letter-spacing:.14em;pointer-events:none;transition:opacity .45s var(--ease)}
+.hint.gone{opacity:0}
+.intro{text-align:center;padding:58px 0 48px}
+.social{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--muted);font-size:17px}
+.social::before,.social::after{content:"";flex:1;max-width:270px;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.social::after{transform:rotate(180deg)}
+.avatars{display:flex;padding-left:5px}
+.avatar{width:22px;height:22px;border-radius:50%;margin-left:-5px;box-shadow:0 0 0 2px white;background:var(--avatars) var(--pos)/200%;animation:appear .6s var(--ease) both;animation-delay:var(--delay)}
+.social p{border-left:1px solid var(--line);padding-left:12px;margin:0}
+h1{font-size:clamp(40px,4.7vw,68px);line-height:.92;letter-spacing:-.045em;margin-top:24px}
+.line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.line span{display:block;animation:line-up 1s var(--ease) both}
+.line + .line span{animation-delay:90ms}
+.logos{overflow:hidden;border-block:1px solid var(--line)}
+.logo-track{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.logo-cell{width:224.5px;height:67px;display:flex;align-items:center;justify-content:center;gap:9px;border-right:1px solid var(--line);color:#777c84;font-size:22px;white-space:nowrap}
+.logo-cell:hover{color:var(--ink);background:#f7f7f8}
+.logo-cell:nth-child(7n+2){font-weight:600}
+.logo-cell:nth-child(7n+4){font-family:Georgia,serif}
+.logo-cell:nth-child(7n+5),.logo-cell:nth-child(7n+6){font-size:14px;font-weight:600;letter-spacing:.14em}
+.features{display:grid;grid-template-columns:minmax(0,1fr) 43.5%;gap:clamp(30px,6vw,95px);padding:clamp(70px,10.4vw,150px) clamp(20px,5.3vw,78px)}
+.feature-text{display:flex;flex-direction:column;min-width:0}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,580px);height:52px;padding:6px;background:var(--blue)}
+.tab-indicator{position:absolute;top:6px;left:6px;height:40px;width:calc((100% - 12px)/4);background:white;transform:translateX(calc(var(--active,0)*100%));transition:transform .55s var(--ease)}
+.tab{position:relative;background:none;color:white;font-size:14px;padding:0 2px}
+.tab[aria-selected="true"]{color:var(--ink)}
+.progress{position:absolute;bottom:2px;left:6px;width:calc((100% - 12px)/4);height:2px;transform:translateX(calc(var(--active,0)*100%))}
+.progress i{display:block;width:100%;height:100%;background:white;transform-origin:left;transform:scaleX(0)}
+.feature-copy{margin:34px 0}
+.feature-copy h2{font-size:clamp(34px,3.75vw,54px);line-height:1.02;max-width:8.7em;letter-spacing:-.035em}
+.feature-copy p{font-size:17.5px;color:var(--muted);max-width:27.5em;margin:14px 0 0}
+.feature-items{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+.feature-item{display:grid;grid-template-columns:22px 1fr;gap:7px;font-size:16.5px;font-weight:500}
+.feature-item svg{width:17px;height:17px;stroke:var(--blue);margin-top:4px}
+.feature-item small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.feature-visual{position:relative;min-height:clamp(340px,37.5vw,540px);overflow:hidden;background:#88b1cb}
+.statues{position:absolute;inset:-11px;width:calc(100% + 22px);height:calc(100% + 22px);object-fit:cover;transform:translate(var(--ix,0px),var(--iy,0px));transition:transform .4s var(--ease)}
+.chart{position:absolute;top:7%;right:6%;width:54%;max-width:340px;background:#ffffff57;backdrop-filter:blur(14px);border-radius:10px;padding:9px;box-shadow:0 12px 36px #14161c30;transform:perspective(650px) translate(var(--cx,0px),var(--cy,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s var(--ease)}
+.chart-panel{background:white;border-radius:7px;padding:10px}
+.bars{height:clamp(70px,9vw,136px);display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;position:relative}
+.bar{height:var(--height);background:#e9eaee;border-radius:5px;transition:height .9s var(--ease),background .25s;transition-delay:var(--delay);position:relative}
+.bar.active{background:var(--blue)}
+.bar.active::after{content:"";position:absolute;top:11%;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 7px 0 -1px white}
+.guide{position:absolute;bottom:var(--guide);width:100%;border-top:1px dashed white;pointer-events:none}
+.guide span{position:absolute;left:0;transform:translateY(-50%);font-size:10px;background:var(--blue);color:white;padding:1px 6px;border-radius:20px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;color:var(--muted);font-size:10px;margin-top:5px}
+.night{height:clamp(300px,31vw,460px);color:white;padding:clamp(20px,4vw,58px);display:flex;flex-direction:column;justify-content:space-between}
+.night h2{font-size:clamp(36px,4.4vw,64px);line-height:.98;letter-spacing:-.035em}
+.night-bottom{display:flex;justify-content:space-between;align-items:end;gap:18px}
+.night-bottom p{max-width:300px;margin:0;pointer-events:none}
+.night .cta{background:white;color:var(--ink)}
+.night .cta:hover{background:var(--blue);color:white}
+.night h2{pointer-events:none}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 14px;color:var(--muted);font-size:13.5px}
+footer a:hover{text-decoration:underline}
+[data-reveal].visible{animation:reveal .7s var(--ease) both;animation-delay:var(--reveal-delay,0ms)}
+.night:not(.visible) .line span{animation:none}
+@keyframes marquee{to{transform:translateX(-33.333333%)}}
+@keyframes line-up{from{transform:translateY(105%)}}
+@keyframes reveal{from{opacity:0;transform:translateY(26px)}}
+@keyframes appear{from{opacity:0;transform:scale(.8)}}
+@media(max-width:860px){.sign-in{display:none}.nav-box,.cta{min-height:46px;height:46px}.menu{width:40px;height:40px}.cta{padding-inline:19px}.features{grid-template-columns:1fr}.feature-visual{grid-row:1}.logo-cell{width:170px}}
+@media(max-width:480px){.feature-items{grid-template-columns:1fr}.chart{width:66%}.nav{inset-inline:8px}.night-bottom{align-items:start;flex-direction:column}.social{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <section class="sky hero" aria-label="Interactive paper sky">
+    <canvas aria-hidden="true"></canvas>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-box">
+        <a class="wordmark" href="/"><i aria-hidden="true"></i>Halden</a>
+        <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><i></i><i></i></button>
+        <div class="nav-menu" id="nav-menu" hidden><a href="#features">Features</a><a href="/login">Sign In</a><a href="#contact">Contact Sales</a></div>
+      </div>
+      <div class="nav-links"><a class="sign-in" href="/login">Sign In</a><a class="cta" href="#contact">Contact Sales</a></div>
+    </nav>
+    <div class="hint">Move to tear the sky</div>
+  </section>
+  <section class="intro">
+    <div class="social"><div class="avatars" aria-hidden="true"><i class="avatar" style="--pos:0% 0%;--delay:0ms"></i><i class="avatar" style="--pos:100% 0%;--delay:70ms"></i><i class="avatar" style="--pos:0% 100%;--delay:140ms"></i><i class="avatar" style="--pos:100% 100%;--delay:210ms"></i></div><p>Used by 1,000+ sales teams</p></div>
+    <h1><span class="line"><span>All-in-One CRM</span></span><span class="line"><span>for Sales Teams</span></span></h1>
+  </section>
+  <div class="logos" aria-label="Orbita, Quillhub, Bascule, tessera, MONOROW, INTERLOCK and clove"><div class="logo-track" aria-hidden="true"></div></div>
+  <section class="features" id="features" aria-label="CRM features">
+    <div class="feature-text">
+      <div class="tabs" role="tablist" aria-label="Features" data-reveal><span class="tab-indicator"></span><span class="progress"><i></i></span></div>
+      <div class="feature-copy" data-reveal style="--reveal-delay:70ms"><div id="feature-panel" role="tabpanel" tabindex="0"><h2></h2><p></p></div></div>
+      <div class="feature-items" data-reveal style="--reveal-delay:140ms"></div>
+    </div>
+    <div class="feature-visual" data-reveal style="--reveal-delay:70ms">
+      <img class="statues" alt="Classical sandstone statues in a cloudy sky" crossorigin="anonymous">
+      <div class="chart" aria-hidden="true"><div class="chart-panel"><div class="bars"><div class="guide"><span></span></div></div><div class="days"></div></div></div>
+    </div>
+  </section>
+  <section class="sky night" id="contact" data-reveal>
+    <canvas aria-hidden="true"></canvas>
+    <h2><span class="line"><span>Turn Data Into</span></span><span class="line"><span>Decisions</span></span></h2>
+    <div class="night-bottom"><p>Every call, email and deal in one place, so the next move is always obvious.</p><a class="cta" href="/signup">Contact Sales</a></div>
+  </section>
+  <footer><span>© 2026 Halden Labs</span><span><a href="/docs">Privacy</a> · <a href="/docs">Terms</a> · <a href="/api/v1/health">Status</a></span></footer>
+</main>
+<script>
+const asset = (id, width, quality) => {
+  const origin = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/";
+  return "https://images.higgs.ai/?default=1&output=webp&url=" + encodeURIComponent(origin + "hf_" + id + ".png") + "&w=" + width + "&q=" + quality;
+};
+const skyId = "20261130_093712_934889a1-5507-486a-85e0-31c87bb725b2";
+const sky = asset(skyId, 2400, 88);
+const painting = asset("20261130_093759_e422d95f-ccf0-42a4-ad64-da55c989689a", 2400, 88);
+const hand = asset("20261130_094238_0cb8b41c-6868-49d6-b48c-0012d95b2932", 900, 90);
+const stars = asset("20261130_094037_b5fcf34f-3245-4e3e-9e1d-9d2a2d441bf9", 2400, 88);
+document.documentElement.style.setProperty("--sky", 'url("' + asset(skyId, 640, 70) + '")');
+document.documentElement.style.setProperty("--avatars", 'url("' + asset("20261130_094139_ba6408ec-3977-49ad-bba9-e0e20f5f557a", 200, 85) + '")');
+document.querySelector(".statues").src = asset("20261130_094339_21b17037-cb1b-43e1-9e92-030a5e55fb67", 1400, 88);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const easing = "cubic-bezier(.2,.8,.2,1)";
+const menu = document.querySelector(".menu");
+const menuPanel = document.querySelector(".nav-menu");
+function setMenu(open) {
+  menuPanel.hidden = !open;
+  menu.setAttribute("aria-expanded", String(open));
+}
+menu.onclick = () => setMenu(menuPanel.hidden);
+menuPanel.addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !menuPanel.hidden) { setMenu(false); menu.focus(); }
+});
+const logos = ["⊙ Orbita", "◈ Quillhub", "◴ Bascule", "tessera", "MONOROW", "▥ INTERLOCK", "∞ clove"];
+for (const word of [...logos, ...logos, ...logos]) {
+  const cell = document.createElement("span");
+  cell.className = "logo-cell";
+  cell.textContent = word;
+  document.querySelector(".logo-track").append(cell);
+}
+const reveal = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) {
+    entry.target.classList.add("visible");
+    reveal.unobserve(entry.target);
+  }
+}, {threshold:.16});
+document.querySelectorAll("[data-reveal]").forEach(element => reveal.observe(element));
+
+const features = [
+  ["Outreach", "Enhanced your team productivity", "Halden is an advanced analytics tools provide insights into team performance, engagement, and satisfaction.", ["Insights","Engagement","Performance","Satisfaction"], "Interactions", [14,56,74,100,74,56,56], 2, 60],
+  ["Automation", "Automate the busywork away", "Sequences, reminders and hand-offs run on their own, so reps spend the day talking to customers.", ["Sequences","Reminders","Routing","Hand-offs"], "Tasks saved", [40,48,62,70,96,30,22], 4, 38],
+  ["Analytics", "See the whole pipeline clearly", "Live dashboards show where every deal stands and which ones need attention before the week is out.", ["Forecasts","Dashboards","Win rates","Cohorts"], "Pipeline", [30,44,58,88,72,90,64], 3, 50],
+  ["Integrations", "Plug into the tools you use", "Calendar, inbox, calls and billing connect in a click and stay in sync without a single spreadsheet.", ["Calendar","Inbox","Telephony","Billing"], "Syncs", [52,92,66,60,78,36,44], 1, 30]
+];
+const tabs = document.querySelector(".tabs");
+const panel = document.querySelector("#feature-panel");
+const items = document.querySelector(".feature-items");
+const guide = document.querySelector(".guide");
+const paths = ["M3 14l4-5 4 3 5-7","M9 15l-5-5 3-3 2 2 2-2 3 3z","M4 14V9m5 5V5m5 9V2","M9 16s5-2 5-7V5L9 3 4 5v4c0 5 5 7 5 7z"];
+const bars = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day, index) => {
+  const bar = document.createElement("div");
+  bar.className = "bar";
+  bar.style.setProperty("--delay", index * 45 + "ms");
+  document.querySelector(".bars").insertBefore(bar, guide);
+  const label = document.createElement("span");
+  label.textContent = day;
+  document.querySelector(".days").append(label);
+  return bar;
+});
+let active = 0;
+let manual = false;
+let progress;
+let change;
+const buttons = features.map(([name], index) => {
+  const button = document.createElement("button");
+  button.className = "tab";
+  button.id = "tab-" + index;
+  button.setAttribute("role", "tab");
+  button.setAttribute("aria-controls", "feature-panel");
+  button.type = "button";
+  button.textContent = name;
+  button.onclick = () => selectTab(index);
+  tabs.append(button);
+  return button;
+});
+function selectTab(index) { manual = true; show(index); }
+function show(index, initial = false) {
+  clearTimeout(change);
+  progress?.cancel();
+  active = index;
+  const [, heading, description, labels, tag, values, selected, line] = features[index];
+  tabs.style.setProperty("--active", index);
+  buttons.forEach((button, i) => {
+    button.setAttribute("aria-selected", String(i === index));
+    button.tabIndex = i === index ? 0 : -1;
+  });
+  panel.setAttribute("aria-labelledby", buttons[index].id);
+  const update = () => {
+    panel.querySelector("h2").textContent = heading;
+    panel.querySelector("p").textContent = description;
+    items.innerHTML = labels.map((label, i) => '<div class="feature-item"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="' + paths[i] + '"/></svg><div>' + label + '<small>Small description in here</small></div></div>').join("");
+    bars.forEach((bar, i) => {
+      bar.style.setProperty("--height", values[i] + "%");
+      bar.classList.toggle("active", i === selected);
+    });
+    guide.style.setProperty("--guide", line + "%");
+    guide.firstElementChild.textContent = tag;
+    if (!initial && !reduce.matches) panel.animate([{opacity:0,filter:"blur(6px)",transform:"translateY(14px)"},{}], {duration:340,easing});
+  };
+  if (initial || reduce.matches) update();
+  else {
+    panel.animate([{}, {opacity:0,filter:"blur(6px)",transform:"translateY(14px)"}], {duration:160,easing});
+    change = setTimeout(update, 160);
+  }
+  if (!manual && !reduce.matches) {
+    progress = tabs.querySelector(".progress i").animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}], 4200);
+    progress.onfinish = () => show((active + 1) % features.length);
+  }
+}
+tabs.addEventListener("pointerenter", () => progress?.pause());
+tabs.addEventListener("pointerleave", () => { if (!manual && !reduce.matches) progress?.play(); });
+tabs.addEventListener("keydown", event => {
+  const next = {ArrowLeft:(active + 3) % 4, ArrowRight:(active + 1) % 4, Home:0, End:3}[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  selectTab(next);
+  buttons[next].focus();
+});
+show(0, true);
+reduce.addEventListener("change", () => show(active, true));
+const visual = document.querySelector(".feature-visual");
+visual.addEventListener("pointermove", event => {
+  if (reduce.matches) return;
+  const bounds = visual.getBoundingClientRect();
+  const x = 2 * (event.clientX - bounds.left) / bounds.width - 1;
+  const y = 2 * (event.clientY - bounds.top) / bounds.height - 1;
+  for (const [name,value] of Object.entries({ix:-10*x+"px", iy:-10*y+"px", cx:14*x+"px", cy:14*y+"px", rx:-4*y+"deg", ry:4*x+"deg"})) visual.style.setProperty("--"+name,value);
+});
+visual.addEventListener("pointerleave", () => {
+  for (const name of ["ix","iy","cx","cy","rx","ry"]) visual.style.removeProperty("--"+name);
+});
+
+const fragment = `
+precision highp float;
+uniform vec2 size, pointer;
+uniform float live, time, opening, night;
+uniform vec4 tears[18];
+uniform sampler2D paper, underneath, paintedHand;
+
+float hash(vec2 x) { return fract(sin(dot(x, vec2(127.1,311.7))) * 43758.5453); }
+float noise(vec2 x) {
+  vec2 i=floor(x), f=fract(x);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y)*2.-1.;
+}
+float softMax(float a,float b) {
+  float h=max(.045-abs(a-b),0.)/.045;
+  return max(a,b)+h*h*.01125;
+}
+vec2 cover(vec2 uv,float aspect,float zoom) {
+  float ratio=aspect/(16./9.);
+  return (uv-.5)*vec2(min(1.,ratio),min(1.,1./ratio))/zoom+.5;
+}
+float inside(vec2 uv) {
+  return step(0.,uv.x)*step(0.,uv.y)*step(uv.x,1.)*step(uv.y,1.);
+}
+float handMask(vec2 uv) {
+  return inside(uv)*texture2D(paintedHand,uv).a*
+    (1.-smoothstep(1.,1.94,uv.x+uv.y));
+}
+void main() {
+  vec2 uv=gl_FragCoord.xy/size;
+  float aspect=size.x/size.y;
+  vec2 p=(uv-.5)*vec2(aspect,1.);
+  vec2 center=vec2(0.,-.03);
+  vec2 h=p-center;
+  float rough=.052*noise(h*7.)+.028*noise(h*15.);
+  float field=.235*opening-length(h*vec2(1.14,1.))+rough*min(opening,1.);
+  if(opening<=0.) field=-2.;
+  if(night>.5) {
+    float cut=mix(1.27,.60,opening)+(uv.y-.5)*.07;
+    field=(uv.x-cut)*aspect+.17*noise(vec2(9.,p.y*4.));
+  }
+  for(int i=0;i<18;i++) {
+    if(tears[i].z>0.) field=softMax(field,tears[i].z-distance(p,tears[i].xy));
+  }
+  if(live>.5) field=softMax(field,.075-distance(p,pointer));
+  field+=.05*noise(p*13.)+.022*noise(p*42.)+.006*noise(p*120.);
+  vec2 parallax=clamp(pointer,vec2(-.5),vec2(.5))*2.;
+  vec2 flow=vec2(noise(p*2.+time*.035),noise(p*2.+17.-time*.026))*.006;
+  if(time==0.) flow=vec2(0.);
+  vec2 skyUv=cover(uv,aspect,1.06)+flow+vec2(sin(time*.05236)*.012,0.)+parallax*.006;
+  vec3 skyColor=texture2D(paper,skyUv).rgb;
+  vec3 deep=texture2D(underneath,cover(uv,aspect,1.1)-parallax*.016).rgb;
+  float core=mix(.007,.023,noise(p*61.)*.5+.5);
+  float lip=(1.-smoothstep(core,core+.05,-field))*.13;
+  vec3 skySide=skyColor*(1.-lip)+.08*exp(-abs(field+core)*285.);
+  vec3 fiber=vec3(.984,.98,.965)+noise(p*420.)*.035;
+  fiber*=mix(.82,1.,smoothstep(0.,core,-field));
+  skySide=mix(skySide,fiber,smoothstep(-core-.002,-core+.002,field));
+  vec3 color=mix(skySide,deep*mix(.42,1.,smoothstep(0.,.075,field)),smoothstep(-.002,.002,field));
+  if(night<.5 && opening>.5) {
+    float fade=smoothstep(.5,.87,opening);
+    vec2 handPos=center+vec2(.045,-.165+.05*(1.-fade));
+    vec2 handUv=(p-handPos)/.5+.5;
+    float shadow=.42*fade*handMask(handUv-vec2(.025,-.025));
+    if(field<0.) color*=1.-shadow;
+    vec4 handPixel=texture2D(paintedHand,handUv);
+    color=mix(color,handPixel.rgb*mix(1.,.62,smoothstep(-.005,.014,field)),handMask(handUv)*fade);
+  }
+  color+=(hash(gl_FragCoord.xy+floor(time*24.))-.5)*.018;
+  gl_FragColor=vec4(color,1.);
+}`;
+
+const imageCache = new Map();
+function loadImage(url) {
+  if (!imageCache.has(url)) {
+    imageCache.set(url, new Promise((resolve, reject) => {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = url;
+    }));
+  }
+  return imageCache.get(url);
+}
+async function setupTear(section, isNight) {
+  const canvas = section.querySelector("canvas");
+  const gl = canvas.getContext("webgl", {alpha:false, antialias:false});
+  if (!gl) { canvas.hidden = true; return; }
+  const program = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, "attribute vec2 vertex; void main(){gl_Position=vec4(vertex,0.,1.);}");
+  attach(gl.FRAGMENT_SHADER, fragment);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const vertex = gl.getAttribLocation(program, "vertex");
+  gl.enableVertexAttribArray(vertex);
+  gl.vertexAttribPointer(vertex, 2, gl.FLOAT, false, 0, 0);
+  const textures = await Promise.all([sky, isNight ? stars : painting, isNight ? stars : hand].map(loadImage));
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  textures.forEach((image,index) => {
+    gl.activeTexture(gl.TEXTURE0+index);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.uniform1i(gl.getUniformLocation(program,["paper","underneath","paintedHand"][index]),index);
+  });
+  if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload failed");
+  const uniforms = Object.fromEntries(["size","time","pointer","live","opening","night","tears[0]"].map(name => [name,gl.getUniformLocation(program,name)]));
+  gl.uniform1f(uniforms.night, Number(isNight));
+  let pointer = [0,0];
+  let last;
+  let live = false;
+  let frame = 0;
+  let visible = false;
+  let openedAt;
+  let tears = [];
+  const packed = new Float32Array(18 * 4);
+  canvas.hidden = false;
+  function schedule() {
+    if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    frame = 0;
+    if (!visible || document.hidden || gl.isContextLost()) return;
+    openedAt ??= now;
+    const dpr = Math.min(devicePixelRatio || 1,1.5);
+    const width = Math.round(canvas.clientWidth*dpr);
+    const height = Math.round(canvas.clientHeight*dpr);
+    if (!width || !height) return;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const elapsed = (now-openedAt)/1000;
+    const t = Math.min(1,Math.max(0,(elapsed-.35)/1.5));
+    const opening = reduce.matches ? 1 : 1-(1-t)**4 + .04*Math.sin(Math.PI*t);
+    gl.viewport(0,0,width,height);
+    gl.uniform2f(uniforms.size,width,height);
+    gl.uniform2fv(uniforms.pointer,reduce.matches ? [0,0] : pointer);
+    gl.uniform1f(uniforms.live,Number(live && !reduce.matches));
+    gl.uniform1f(uniforms.time,reduce.matches ? 0 : elapsed);
+    gl.uniform1f(uniforms.opening,opening);
+    packed.fill(0);
+    tears = tears.filter(tear => now-tear.at < tear.life);
+    if (!reduce.matches) tears.forEach((tear,index) => {
+      const age = Math.max(0,(now-tear.at)/tear.life);
+      const shrink = 1-age*age*(3-2*age);
+      packed.set([tear.position[0],tear.position[1],tear.radius*Math.min(age/.07,1)*shrink,0],index*4);
+    });
+    gl.uniform4fv(uniforms["tears[0]"],packed);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if (!reduce.matches) schedule();
+  }
+  function position(event) {
+    const {left,top,width,height} = canvas.getBoundingClientRect();
+    return [(event.clientX-left-width/2)/height,.5-(event.clientY-top)/height];
+  }
+  function tear(radius,life) {
+    tears = [...tears.slice(-17),{position:pointer,radius,life,at:performance.now()}];
+  }
+  canvas.addEventListener("pointermove", event => {
+    section.querySelector(".hint")?.classList.add("gone");
+    if (reduce.matches) return;
+    pointer = position(event);
+    live = true;
+    if (!last || Math.hypot(pointer[0]-last[0],pointer[1]-last[1]) >= .055) {
+      tear(.085+Math.random()*.03,isNight ? 3600 : 2800);
+      last = pointer;
+    }
+  });
+  function leave() { live = false; last = undefined; }
+  canvas.addEventListener("pointerleave",leave);
+  canvas.addEventListener("pointercancel",leave);
+  canvas.addEventListener("pointerup",event => { if(event.pointerType !== "mouse") leave(); });
+  canvas.addEventListener("pointerdown", event => {
+    if (reduce.matches) return;
+    pointer = position(event);
+    tear(.17,4200);
+  });
+  canvas.addEventListener("webglcontextlost", () => { canvas.hidden = true; });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(canvas);
+  new ResizeObserver(schedule).observe(canvas);
+  document.addEventListener("visibilitychange",schedule);
+  reduce.addEventListener("change",schedule);
+}
+for (const [selector, isNight] of [[".hero",false],[".night",true]]) {
+  const section = document.querySelector(selector);
+  section.querySelector("canvas").hidden = true;
+  setupTear(section,isNight).catch(() => { section.querySelector("canvas").hidden = true; });
+}
+</script>
+</body>
+</html>

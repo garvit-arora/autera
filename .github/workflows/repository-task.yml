@@ -1,0 +1,50 @@
+name: Autera isolated repository verification
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: Authorized Autera task UUID
+        required: true
+      base_sha:
+        description: Exact base commit to verify
+        required: true
+      profile:
+        description: Allowlisted verification profile
+        type: choice
+        options: [node-standard, node-build-only]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: autera-${{ inputs.task_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - if: inputs.profile == 'node-standard'
+        run: npm test --if-present
+      - if: inputs.profile == 'node-standard'
+        run: npm run typecheck --if-present
+      - run: npm run build --if-present
+      - name: Collect evidence manifest
+        if: always()
+        run: git diff --no-ext-diff --binary > autera.patch && git status --porcelain=v1 > changed-files.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autera-evidence-${{ inputs.task_id }}
+          path: |
+            autera.patch
+            changed-files.txt
+          retention-days: 14

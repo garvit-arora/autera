@@ -1,0 +1,9 @@
+import { notFound } from "next/navigation";
+const sections: Record<string, { title: string; description: string }> = {
+  workforce: { title: "Workforce", description: "Persistent employee configurations, capabilities and measured performance." }, repositories: { title: "Repositories", description: "Authorized GitHub repositories and integration health." },
+  tasks: { title: "Task Factory", description: "Objective-backed tasks, dependencies and verification status." }, sessions: { title: "Agent Sessions", description: "Observable timelines, tool calls, patches, costs and artifacts." },
+  knowledge: { title: "Knowledge", description: "Attributed documents, retrieval records and negative memory." }, verification: { title: "Verification", description: "Plans, mandatory checks and evidence-backed outcomes." },
+  evolution: { title: "Evolution Lab", description: "Factory lineage, hypotheses, candidates and comparable experiments." }, budget: { title: "Budget", description: "Transactional reservations, consumption and organization limits." },
+  approvals: { title: "Approvals", description: "Action-bound governance requests and decision history." }, settings: { title: "Settings", description: "Organization policy, security and operational controls." }
+};
+export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) { const { section } = await params; const entry = sections[section]; if (!entry) notFound(); return <main className="page"><div className="page-head"><div><span className="eyebrow">Control plane</span><h1>{entry.title}</h1><p>{entry.description}</p></div></div><article className="card"><div className="card-head"><h2>Persisted records</h2><span className="tag">actual data only</span></div><div className="empty"><div><strong>No records available</strong><p>This view intentionally remains empty until its backend has persisted real organization data.</p></div></div></article></main>; }

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@autera/core": ["./packages/core/src/index.ts"],
+      "@autera/core/*": ["./packages/core/src/*"],
+      "@autera/database": ["./packages/database/src/index.ts"],
+      "@autera/database/*": ["./packages/database/src/*"],
+      "@autera/ai-gateway": ["./packages/ai-gateway/src/index.ts"],
+      "@autera/security": ["./packages/security/src/index.ts"],
+      "@autera/runtime": ["./packages/runtime/src/index.ts"],
+      "@autera/evolution": ["./packages/evolution/src/index.ts"],
+      "@/*": ["./apps/web/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "apps/**/*.ts", "apps/**/*.tsx", "packages/**/*.ts", "netlify/**/*.ts", "netlify/**/*.mts", "tests/**/*.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
