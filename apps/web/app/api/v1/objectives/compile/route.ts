@@ -5,23 +5,53 @@ import { topologicalSort } from "@autera/core";
 import { database } from "@autera/database";
 import { readSession } from "@/lib/session";
 import { apiError } from "@/lib/http";
+import { beginBuilderTurn, finishBuilderTurn } from "@/lib/builder-history";
 
-const RequestSchema = z.object({ organizationId: z.string().uuid(), title: z.string().trim().min(3).max(160), statement: z.string().trim().min(20).max(8000), priority: z.coerce.number().int().min(0).max(100).default(50) });
+const RequestSchema = z.object({ organizationId: z.string().uuid(), title: z.string().trim().min(3).max(160), statement: z.string().trim().min(20).max(8000), priority: z.coerce.number().int().min(0).max(100).default(50), chatId: z.string().uuid().optional() });
 const estimateMicros = 250_000n;
 
 export async function POST(request: Request) {
   const session = await readSession(); if (!session) return Response.json({ error: { code: "unauthorized", message: "Sign in required" } }, { status: 401 });
+  try {
+    const idempotencyKey = request.headers.get("idempotency-key");
+    if (!idempotencyKey || idempotencyKey.length > 200) return Response.json({ error: { code: "idempotency_required", message: "A valid Idempotency-Key is required" } }, { status: 400 });
+    const input = RequestSchema.parse(await request.json());
+    if (!input.chatId) return compileObjective(input, session.userId, idempotencyKey);
+
+    const saved = await beginBuilderTurn(session.userId, input.chatId, input.organizationId, idempotencyKey, input.statement);
+    if (!saved) return Response.json({ error: { code: "chat_not_found", message: "Chat not found or you do not have access to this workspace" } }, { status: 404 });
+    if (saved.replay) {
+      const { status, reply } = saved.turn;
+      const history = { chatId: input.chatId, reply, status };
+      return Response.json({ history }, { status: status === "pending" ? 202 : 200 });
+    }
+
+    const response = await compileObjective(input, session.userId, `builder:${input.chatId}:${idempotencyKey}`);
+    const result = await response.json() as { objective?: { summary?: string }; tasks?: unknown[]; error?: { message?: string } };
+    const status = response.ok ? "success" : "error";
+    const message = response.ok
+      ? `${result.objective?.summary ?? "Objective compiled"} · Tasks proposed: ${result.tasks?.length ?? 0}.`
+      : result.error?.message ?? "Objective compilation failed";
+    try {
+      const reply = await finishBuilderTurn(input.chatId, saved.turn.id, status, message);
+      return Response.json({ ...result, history: { chatId: input.chatId, reply, status } }, { status: response.status });
+    } catch (error) {
+      console.error("Builder reply could not be saved", { name: error instanceof Error ? error.name : "Unknown error" });
+      return Response.json({ ...result, history: { chatId: input.chatId, reply: null, status: "pending" } }, { status: response.status });
+    }
+  } catch (error) { return apiError(error); }
+}
+
+async function compileObjective(input: z.infer<typeof RequestSchema>, userId: string, idempotencyKey: string) {
   let reservation: { objectiveId: string; factoryVersionId: string; traceId: string } | undefined;
   let existingObjectiveId: string | undefined;
   try {
-    const idempotencyKey = request.headers.get("idempotency-key"); if (!idempotencyKey) return Response.json({ error: { code: "idempotency_required", message: "Idempotency-Key is required" } }, { status: 400 });
-    const input = RequestSchema.parse(await request.json());
     const provider = createInferenceProvider();
     const planningModel = resolvePlanningModel();
     if (!provider.isConfigured() || !planningModel) return Response.json({ error: { code: "ai_unconfigured", message: "Configure an AI provider and planning model before objectives can be compiled" } }, { status: 503 });
     const sql = database();
     await sql.begin(async (transaction) => {
-      const [membership] = await transaction<Array<{ role: string }>>`SELECT role FROM organization_memberships WHERE organization_id=${input.organizationId} AND user_id=${session.userId} FOR SHARE`;
+      const [membership] = await transaction<Array<{ role: string }>>`SELECT role FROM organization_memberships WHERE organization_id=${input.organizationId} AND user_id=${userId} FOR SHARE`;
       if (!membership || !["owner", "administrator", "developer"].includes(membership.role)) throw new Error("You do not have permission to create tasks in this organization");
       const [factory] = await transaction<Array<{ id: string }>>`SELECT id FROM factory_versions WHERE organization_id=${input.organizationId} AND status='active'`;
       if (!factory) throw new Error("Organization has no active factory version");
@@ -30,12 +60,12 @@ export async function POST(request: Request) {
       const [account] = await transaction<Array<{ limit_micros: string; consumed_micros: string; reserved_micros: string }>>`SELECT limit_micros::text, consumed_micros::text, reserved_micros::text FROM budget_accounts WHERE organization_id=${input.organizationId} AND period_type='daily' AND period_start=CURRENT_DATE FOR UPDATE`;
       if (!account) throw new Error("Daily budget account is missing");
       if (BigInt(account.limit_micros) - BigInt(account.consumed_micros) - BigInt(account.reserved_micros) < estimateMicros) throw new Error("Daily budget does not have enough available capacity for objective compilation");
-      const [objective] = await transaction<Array<{ id: string }>>`INSERT INTO objectives (organization_id, title, statement, created_by) VALUES (${input.organizationId}, ${input.title}, ${input.statement}, ${session.userId}) RETURNING id`;
+      const [objective] = await transaction<Array<{ id: string }>>`INSERT INTO objectives (organization_id, title, statement, created_by) VALUES (${input.organizationId}, ${input.title}, ${input.statement}, ${userId}) RETURNING id`;
       if (!objective) throw new Error("Objective insert failed");
       const traceId = randomUUID();
       await transaction`UPDATE budget_accounts SET reserved_micros=reserved_micros+${estimateMicros.toString()}, version=version+1 WHERE organization_id=${input.organizationId} AND period_type='daily' AND period_start=CURRENT_DATE`;
       await transaction`INSERT INTO budget_ledger (organization_id, kind, amount_micros, provider_reported, idempotency_key) VALUES (${input.organizationId}, 'reservation', ${estimateMicros.toString()}, false, ${`objective:${objective.id}:reserve`})`;
-      await transaction`INSERT INTO audit_events (organization_id, actor_type, actor_id, action, target_type, target_id, decision, payload, trace_id) VALUES (${input.organizationId}, 'user', ${session.userId}, 'objective.compile.request', 'objective', ${objective.id}, 'allowed', ${transaction.json({ idempotencyKey, estimatedReservationMicros: estimateMicros.toString() })}, ${traceId})`;
+      await transaction`INSERT INTO audit_events (organization_id, actor_type, actor_id, action, target_type, target_id, decision, payload, trace_id) VALUES (${input.organizationId}, 'user', ${userId}, 'objective.compile.request', 'objective', ${objective.id}, 'allowed', ${transaction.json({ idempotencyKey, estimatedReservationMicros: estimateMicros.toString() })}, ${traceId})`;
       reservation = { objectiveId: objective.id, factoryVersionId: factory.id, traceId };
     });
     if (existingObjectiveId) {

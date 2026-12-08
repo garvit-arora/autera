@@ -58,7 +58,7 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
     });
     const response = await client.chat.completions.create({
       model: input.model,
-      response_format: { type: "json_object" },
+      ...(this.kind === "tinker" ? {} : { response_format: { type: "json_object" } as const }),
       temperature: 0,
       messages: [
         { role: "system", content: `${input.system}\nReturn one JSON object matching this schema:\n${JSON.stringify(z.toJSONSchema(input.schema))}` },

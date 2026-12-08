@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Code2, Copy, Download, Eye, FileCode2, LoaderCircle, Paperclip, Pencil, Send, X } from "lucide-react";
 
 type Artifact = { id: string; name: string; source: string };
@@ -11,15 +12,25 @@ type Message = {
   state?: "error" | "success";
   artifact?: Artifact;
 };
+type SavedTurn = { id: string; prompt: string; reply: string | null; status: "pending" | "success" | "error" };
 
 const previewPolicy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; form-action \'none\'; base-uri \'none\'">';
 const maxFileSize = 1024 * 1024;
 
-export function ProductBuilder({ organizations, inferenceReady }: { organizations: Array<{ id: string; name: string }>; inferenceReady: boolean }) {
+export function ProductBuilder({ organizations, inferenceReady, chatId, initialTurns }: {
+  organizations: Array<{ id: string; name: string }>;
+  inferenceReady: boolean;
+  chatId?: string;
+  initialTurns: SavedTurn[];
+}) {
+  const router = useRouter();
   const [mode, setMode] = useState<"code" | "preview">("code");
   const [artifact, setArtifact] = useState<Artifact>();
   const [prompt, setPrompt] = useState("");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(() => initialTurns.flatMap((turn): Message[] => [
+    { role: "user", text: turn.prompt },
+    { role: "assistant", text: turn.reply ?? "No reply has been saved for this request.", state: turn.status === "pending" ? undefined : turn.status },
+  ]));
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -27,7 +38,7 @@ export function ProductBuilder({ organizations, inferenceReady }: { organization
   const fileInput = useRef<HTMLInputElement>(null);
   const promptInput = useRef<HTMLTextAreaElement>(null);
   const organization = organizations[0];
-  const canSend = Boolean(organization) && inferenceReady && prompt.trim().length >= 20 && !busy;
+  const canSend = Boolean(organization) && prompt.trim().length >= 20 && !busy;
   const empty = messages.length === 0;
 
   useLayoutEffect(() => {
@@ -41,6 +52,7 @@ export function ProductBuilder({ organizations, inferenceReady }: { organization
     event.preventDefault();
     const value = prompt.trim();
     if (!organization || !canSend) return;
+    const selectedChat = chatId ?? crypto.randomUUID();
 
     setMessages(current => [...current, { role: "user", text: value }]);
     setPrompt("");
@@ -49,12 +61,28 @@ export function ProductBuilder({ organizations, inferenceReady }: { organization
       const response = await fetch("/api/v1/objectives/compile", {
         method: "POST",
         headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-        body: JSON.stringify({ organizationId: organization.id, title: value.slice(0, 120), statement: value, priority: 50 }),
+        body: JSON.stringify({ organizationId: organization.id, title: value.slice(0, 120), statement: value, priority: 50, chatId: selectedChat }),
       });
-      const result = await response.json() as { tasks?: unknown[]; objective?: { summary?: string }; error?: { message?: string } };
+      const result = await response.json() as {
+        error?: { message?: string };
+        history?: { chatId: string; reply: string | null; status: SavedTurn["status"] };
+      };
+      if (result.history) {
+        const { reply, status } = result.history;
+        setMessages(current => [...current, {
+          role: "assistant",
+          text: reply ?? result.error?.message ?? "No reply has been saved for this request.",
+          state: status === "pending" ? undefined : status,
+        }]);
+        const location = new URL(window.location.href);
+        if (location.pathname === "/app/builder" && (location.searchParams.get("chat") ?? undefined) === chatId) {
+          if (!chatId) router.replace("/app/builder?chat=" + selectedChat, { scroll: false });
+          router.refresh();
+        }
+        return;
+      }
       if (!response.ok) throw new Error(result.error?.message ?? "Objective compilation failed");
-      const summary = result.objective?.summary ?? "Objective compiled";
-      setMessages(current => [...current, { role: "assistant", text: summary + " · Tasks proposed: " + (result.tasks?.length ?? 0) + ".", state: "success" }]);
+      throw new Error("The server did not return a saved chat.");
     } catch (cause) {
       setMessages(current => [...current, { role: "assistant", text: cause instanceof Error ? cause.message : "Objective compilation failed", state: "error" }]);
       setPrompt(current => current || value);
@@ -173,7 +201,7 @@ export function ProductBuilder({ organizations, inferenceReady }: { organization
         </form>
         <p id="builder-prompt-help" className="builder-prompt-help">{!organization
           ? <Link href="/onboarding">Set up an organization to send objectives</Link>
-          : !inferenceReady ? <Link href="/docs#local-ai">Connect an AI provider to send objectives</Link>
+          : !inferenceReady ? <Link href="/docs#local-ai">Connect an AI provider to compile saved prompts</Link>
             : prompt.length > 0 && prompt.trim().length < 20 ? "Use at least 20 characters." : "Enter to send · Shift+Enter for a new line"}</p>
         </div>
       </section>

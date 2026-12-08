@@ -1,66 +1,72 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Activity, BadgeCheck, BookOpen, Boxes, CircleDollarSign, FlaskConical,
-  GitBranch, LayoutDashboard, Menu, MessageSquareText, Plus, Search, Settings, ShieldCheck, Users,
+  Activity, BadgeCheck, BookOpen, Boxes, CircleDollarSign, Code2, FlaskConical,
+  GitBranch, LayoutDashboard, Menu, MessageSquareText, Plus, Settings, ShieldCheck, Users,
 } from "lucide-react";
 
-const navigation = [
-  ["Product workspace", "/app/builder", MessageSquareText], ["Workforce", "/app/workforce", Users],
-  ["Repositories", "/app/repositories", GitBranch], ["Task Factory", "/app/tasks", Boxes],
-  ["Agent Sessions", "/app/sessions", Activity], ["Knowledge", "/app/knowledge", BookOpen],
-  ["Verification", "/app/verification", BadgeCheck], ["Evolution Lab", "/app/evolution", FlaskConical],
-] as const;
-
-const workspaceLinks = [
-  ...navigation,
+const features = [
+  ["Builder", "/app/builder", MessageSquareText],
   ["Mission Control", "/app", LayoutDashboard],
-  ["Budget & usage", "/app/budget", CircleDollarSign],
+  ["Workforce", "/app/workforce", Users],
+  ["Repositories", "/app/repositories", GitBranch],
+  ["Task Factory", "/app/tasks", Boxes],
+  ["Agent Sessions", "/app/sessions", Activity],
+  ["Knowledge", "/app/knowledge", BookOpen],
+  ["Verification", "/app/verification", BadgeCheck],
+  ["Evolution Lab", "/app/evolution", FlaskConical],
+  ["Budget", "/app/budget", CircleDollarSign],
   ["Approvals", "/app/approvals", ShieldCheck],
   ["Settings", "/app/settings", Settings],
 ] as const;
 
-export function StudioShell({ children, organizationName, accountName }: { children: React.ReactNode; organizationName?: string; accountName: string }) {
+type Chat = { id: string; title: string };
+type Chats = Chat[] | undefined;
+
+function ChatHistory({ chats, selected }: { chats: Chats; selected: string | null }) {
+  return <>
+    <Link className="studio-new-chat" href="/app/builder"><Plus size={17}/>New chat</Link>
+    {!chats ? <p className="chat-period">Chat history is unavailable.</p>
+      : chats.length === 0 ? <p className="chat-period">No saved chats yet.</p>
+        : <nav className="studio-chat-list" aria-label="Chat history">{chats.map(chat => {
+          const active = selected === chat.id;
+          return <Link key={chat.id} className={active ? "chat-row active" : "chat-row"} aria-current={active ? "page" : undefined}
+            title={chat.title} href={"/app/builder?chat=" + chat.id}><Code2 size={16}/><span><strong>{chat.title}</strong></span></Link>;
+        })}</nav>}
+  </>;
+}
+
+export function StudioShell({ children, chats, accountName }: { children: React.ReactNode; chats: Chats; accountName: string }) {
   const pathname = usePathname();
-  const [filter, setFilter] = useState("");
-  const visibleLinks = workspaceLinks.filter(([title]) => title.toLowerCase().includes(filter.trim().toLowerCase()));
+  const search = useSearchParams();
+  const selected = pathname === "/app/builder" ? search.get("chat") : null;
   const initials = accountName.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join("").toUpperCase();
-  const isActive = (href: string) => pathname === href || (href !== "/app" && pathname.startsWith(`${href}/`));
-  const actionHref = organizationName ? "/app/tasks/new" : "/onboarding";
-  const actionLabel = organizationName ? "New objective" : "Set up organization";
+  const isActive = (href: string) => pathname === href || (href !== "/app" && pathname.startsWith(href + "/"));
+
   return <div className="studio-shell">
-    <aside className="studio-rail" aria-label="Primary navigation">
+    <aside className="studio-rail" aria-label="Feature shortcuts">
       <Link className="rail-logo" href="/app/builder" aria-label="Autera builder">A</Link>
-      <nav>{navigation.map(([label, href, Icon]) => {
+      <nav aria-label="Features">{features.map(([label, href, Icon]) => {
         const active = isActive(href);
-        return <Link className={`rail-link ${active ? "active" : ""}`} href={href} key={href} aria-current={active ? "page" : undefined} aria-label={label} title={label}><Icon size={19}/></Link>;
+        return <Link className={active ? "rail-link active" : "rail-link"} href={href} key={href} aria-current={active ? "page" : undefined} aria-label={label}>
+          <Icon size={19}/><span className="studio-tooltip" aria-hidden="true">{label}</span>
+        </Link>;
       })}</nav>
-      <div className="rail-bottom"><Link className="rail-link" href="/app/settings" aria-label="Settings" title="Settings"><Settings size={19}/></Link><span className="rail-avatar" title={accountName} aria-label={accountName}>{initials}</span></div>
+      <div className="rail-bottom"><span className="rail-avatar" title={accountName} aria-label={accountName}>{initials}</span></div>
     </aside>
-    <aside className="studio-sidebar">
-      <div className="studio-brand">Autera</div>
-      <label className="studio-filter"><Search size={16} aria-hidden="true"/><input type="search" aria-label="Filter workspace" placeholder="Filter workspace" value={filter} onChange={event => setFilter(event.target.value)}/></label>
-      <div className="studio-section-head">{organizationName ?? "Workspace"}</div>
-      <nav className="workspace-links" aria-label="Workspace">
-        {visibleLinks.map(([title, href, Icon]) => {
-          const active = isActive(href);
-          return <Link key={href} className={`chat-row ${active ? "active" : ""}`} aria-current={active ? "page" : undefined} href={href}><Icon size={17}/><span><strong>{title}</strong></span></Link>;
-        })}
-        {visibleLinks.length === 0 && <p className="chat-period">No matching workspace items.</p>}
-      </nav>
-      <Link className="new-project-link" href={actionHref}><Plus size={16}/>{actionLabel}</Link>
-      <div className="studio-sidebar-foot"><Link href="/docs"><BookOpen size={16}/>Documentation</Link></div>
+    <aside className="studio-sidebar studio-history" aria-label="Saved chats">
+      <h2>Chats</h2>
+      <ChatHistory chats={chats} selected={selected}/>
     </aside>
     <div className="studio-main">
-      <details className="studio-compact-nav" key={pathname}>
+      <details className="studio-compact-nav" key={pathname + selected}>
         <summary><Menu size={18} aria-hidden="true"/>Workspace</summary>
-        <nav aria-label="Workspace pages">
-          {workspaceLinks.map(([title, href, Icon]) => <Link key={href} className="chat-row" aria-current={isActive(href) ? "page" : undefined} href={href}><Icon size={16}/><strong>{title}</strong></Link>)}
-          <Link className="chat-row" href={actionHref}><Plus size={16}/><strong>{actionLabel}</strong></Link>
+        <nav aria-label="Feature links">
+          {features.map(([title, href, Icon]) => <Link key={href} className="chat-row" aria-current={isActive(href) ? "page" : undefined} href={href}><Icon size={16}/><strong>{title}</strong></Link>)}
         </nav>
+        <div className="studio-compact-history"><ChatHistory chats={chats} selected={selected}/></div>
       </details>
       {children}
     </div>

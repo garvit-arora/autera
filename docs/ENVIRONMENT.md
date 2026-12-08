@@ -48,7 +48,9 @@ Tinker / Thinking Machines:
 ```dotenv
 AUTERA_AI_PROVIDER=tinker
 TINKER_API_KEY=your-server-only-key
-TINKER_MODEL=your-base-model-or-checkpoint
+AUTERA_PLANNING_MODEL=thinkingmachines/Inkling-2-Small
 ```
+
+Inkling 2 Small is a starting model for local planning. Set `AUTERA_PLANNING_MODEL` explicitly if switching providers, since it overrides `TINKER_MODEL`. Tinker’s Chat Completions endpoint does not enforce JSON mode, so Autera includes its expected schema in the prompt and validates the reply before creating tasks. Check the [Tinker model catalog](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) and [inference API documentation](https://tinker-docs.thinkingmachines.ai/inference/openai/chat-completions/) for what your account can access.
 
 Model identifiers are intentionally not hard-coded because availability and checkpoint names change. The selected model must support JSON output reliably; Autera validates every response against its runtime schema before persisting tasks.

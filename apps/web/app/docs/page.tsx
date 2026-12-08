@@ -21,6 +21,12 @@ export default function DocsPage() {
 OPENROUTER_API_KEY=your-server-only-key
 AUTERA_PLANNING_MODEL=provider/model`}</pre>
         <p>Replace <code>provider/model</code> with a model that supports JSON output. Keep API keys in the server environment.</p>
+        <h3>Use Tinker with Inkling 2 Small</h3>
+        <p>Replace the provider, key, and model entries in your <code>.env</code> and restart the local server.</p>
+        <pre>{`AUTERA_AI_PROVIDER=tinker
+TINKER_API_KEY=your-server-only-key
+AUTERA_PLANNING_MODEL=thinkingmachines/Inkling-2-Small`}</pre>
+        <p>Autera validates Tinker’s text response before creating tasks. <a href="https://tinker-docs.thinkingmachines.ai/inference/openai/overview/">Tinker inference documentation</a></p>
         <p><a href="https://docs.netlify.com/build/ai-gateway/overview/">Netlify AI Gateway documentation</a></p>
       </div></section>
     </main>
