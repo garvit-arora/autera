@@ -1,9 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 
 export function OnboardingForm() {
-  const router = useRouter(); const [busy, setBusy] = useState(false); const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(undefined);
     const values = Object.fromEntries(new FormData(event.currentTarget));
@@ -13,12 +13,12 @@ export function OnboardingForm() {
       const response = await fetch("/api/v1/organizations", { method: "POST", headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() }, body: JSON.stringify(payload) });
       const result = await response.json() as { organization?: { slug: string }; error?: { message?: string } };
       if (!response.ok || !result.organization) throw new Error(result.error?.message ?? "Organization creation failed");
-      router.push(`/app?organization=${result.organization.slug}`); router.refresh();
+      window.location.replace("/app/builder");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Organization creation failed"); } finally { setBusy(false); }
   }
-  return <form className="onboarding-form" onSubmit={(event) => { void submit(event); }}>
+  return <form className="onboarding-form" method="post" onSubmit={(event) => { void submit(event); }}>
     <label>Organization name<input name="name" minLength={2} maxLength={100} required placeholder="Acme Engineering" /></label>
-    <label>Organization slug<input name="slug" pattern="[a-z0-9-]+" minLength={2} maxLength={50} required placeholder="acme-engineering" /></label>
+    <label>Organization slug<input name="slug" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" minLength={2} maxLength={50} required placeholder="acme-engineering" /></label>
     <label className="full">Description<textarea name="description" maxLength={1000} placeholder="What does this engineering organization build?" /></label>
     <label className="full">Primary engineering objective<textarea name="objective" minLength={10} maxLength={4000} required placeholder="Improve the reliability of our API while keeping delivery cost bounded." /></label>
     <label className="full">Technology stack<input name="technologyStack" placeholder="TypeScript, Next.js, PostgreSQL" /></label>

@@ -1,7 +1,16 @@
-import { redirect } from "next/navigation";
-import { Logo } from "@/components/logo";
+import Link from "next/link";
 import { OnboardingForm } from "@/components/onboarding-form";
-import { readSession } from "@/lib/session";
 
 export const metadata = { title: "Organization onboarding" };
-export default async function OnboardingPage() { if (!(await readSession())) redirect("/login"); return <main className="onboarding"><Logo /><section className="onboarding-card"><span className="eyebrow">Organization onboarding</span><h1>Define the factory boundary.</h1><p>These inputs create a real organization, owner membership, policy, budget account, director and immutable factory version. Repository scripts are never executed during onboarding.</p><OnboardingForm /></section></main>; }
+export default function OnboardingPage() {
+  return <main className="page studio-onboarding">
+    <header className="page-head">
+      <div><h1>Set up your organization</h1><p>Name your workspace, define its first objective, and set spending and worker limits.</p></div>
+      <Link className="button secondary" href="/app/builder">Back to builder</Link>
+    </header>
+    <section className="card" aria-labelledby="organization-details">
+      <div className="card-head"><h2 id="organization-details">Organization details</h2></div>
+      <div className="card-body"><OnboardingForm /></div>
+    </section>
+  </main>;
+}

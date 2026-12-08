@@ -229,7 +229,21 @@ button, input, textarea, select { font: inherit; }
 .code-stage .code-tag { color: #8ab6f5; }
 .code-stage .code-string { color: #e3ab93; }
 .code-stage .code-value { color: #9fc9bc; }
-.studio-shell { min-height: 100vh; display: grid; grid-template-columns: 66px 260px minmax(0, 1fr); background: #111214; color: #f4f4f5; }
+.studio-shell {
+  --ink: #f4f4f5;
+  --muted: #aeb1ba;
+  --line: #35373e;
+  --paper: #1b1c1f;
+  --surface: #222328;
+  --accent: #a8bbff;
+  --accent-soft: #252e49;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 66px 260px minmax(0, 1fr);
+  background: #111214;
+  color: var(--ink);
+  color-scheme: dark;
+}
 .studio-rail { position: sticky; top: 0; z-index: 20; height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 22px; border-right: 1px solid #292a2e; padding: 14px 9px; background: #121315; }
 .rail-logo { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid #3b3c41; border-radius: 11px; background: #f1f1f2; color: #111214; font-weight: 800; }
 .studio-rail nav, .rail-bottom { width: 100%; display: grid; justify-items: center; gap: 7px; }
@@ -237,7 +251,7 @@ button, input, textarea, select { font: inherit; }
 .rail-link:hover, .rail-link.active { background: #292a2e; color: white; }
 .rail-bottom { margin-top: auto; }
 .rail-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #7057ff; color: white; font-size: .75rem; font-weight: 700; }
-.studio-sidebar { position: sticky; top: 0; z-index: 15; height: 100vh; display: flex; flex-direction: column; border-right: 1px solid #292a2e; background: #17181a; padding: 18px 14px 14px; }
+.studio-sidebar { position: sticky; top: 0; z-index: 15; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; border-right: 1px solid #292a2e; background: #17181a; padding: 18px 14px 14px; }
 .studio-brand { display: flex; align-items: center; justify-content: space-between; padding: 1px 7px 18px; font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
 .studio-plan { border: 1px solid #34353a; border-radius: 5px; padding: 2px 5px; color: #858890; font: 600 .66rem/1.2 "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; }
 .workspace-select { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #303136; border-radius: 9px; background: #1e1f22; color: #e7e7e8; padding: 0 10px; }
@@ -256,7 +270,35 @@ button, input, textarea, select { font: inherit; }
 .studio-sidebar-foot { display: grid; gap: 2px; margin-top: auto; padding-top: 12px; border-top: 1px solid #292a2e; }
 .studio-sidebar-foot a { min-height: 38px; display: flex; align-items: center; gap: 9px; border-radius: 8px; padding: 0 8px; color: #93969d; font-size: .875rem; }
 .studio-sidebar-foot a:hover { background: #232427; color: white; }
-.studio-main { min-width: 0; min-height: 100vh; background: #151618; }
+.studio-main { min-width: 0; min-height: 100vh; background: var(--paper); }
+.studio-sidebar .chat-row { min-height: 37px; }
+.studio-compact-nav { display: none; }
+.studio-main .page { padding-inline: clamp(18px, 3vw, 44px); }
+.studio-main .page-head { align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 17px; }
+.studio-main .page-head h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.studio-main .card, .studio-main .stat-card { background: var(--surface); }
+.studio-main .card-head { background: #26272c; border-radius: 9px 9px 0 0; }
+.studio-card-link { display: block; }
+.studio-card-link:hover { border-color: #66729a; }
+.studio-card-link .card-body { color: var(--muted); font-size: .875rem; }
+.studio-main .tag { background: #292b31; color: #c6c8d0; }
+.studio-main .activity-row, .studio-main .data-table :is(th, td) { border-color: var(--line); }
+.studio-main .data-table th { background: #26272c; color: var(--muted); }
+.studio-main .data-table tbody tr:hover { background: #292b31; }
+.studio-main .empty { min-height: 160px; padding: 20px; }
+.studio-main .studio-empty-action { margin-top: 14px; }
+.studio-main .button { background: #e7eaff; border-color: #e7eaff; color: #141a2d; }
+.studio-main .button:hover { background: #cdd7ff; }
+.studio-main .button.secondary { background: transparent; border-color: var(--line); color: var(--ink); }
+.studio-main .button.secondary:hover { background: #292b31; }
+.studio-main .onboarding-form label { color: var(--ink); font-size: .875rem; }
+.studio-main .onboarding-form :is(input, textarea, select) { background: #17181c; border-color: var(--line); color: var(--ink); }
+.studio-main .onboarding-form :is(input, textarea, select):focus { background: #1c2030; border-color: #627ac3; outline: none; }
+.studio-main .onboarding-form :is(input, textarea)::placeholder { color: #9397a3; }
+.studio-main .form-error { background: #381f25; border-color: #72404b; color: #ffd0d7; }
+.studio-main .notice { background: #302718; border-color: #6b5733; color: #f2dbab; }
+.studio-main .studio-onboarding { max-width: 900px; }
+.studio-main .studio-onboarding .card-body { padding: clamp(16px, 3vw, 26px); }
 
 .builder-workspace { height: 100dvh; min-height: 620px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); overflow: hidden; }
 .builder-workspace.canvas-closed { grid-template-columns: minmax(0, 1fr); }
@@ -333,6 +375,11 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 980px) {
   .studio-shell { grid-template-columns: 58px minmax(0, 1fr); }
   .studio-sidebar { display: none; }
+  .studio-compact-nav { display: block; border-bottom: 1px solid var(--line); background: #17181a; }
+  .studio-compact-nav summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 13px 18px; }
+  .studio-compact-nav summary::-webkit-details-marker { display: none; }
+  .studio-compact-nav nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px; padding: 0 12px 12px; }
+  .studio-compact-nav [aria-current="page"] { background: #2a2b2f; color: white; }
   .builder-workspace { grid-template-columns: 1fr; height: auto; min-height: 100vh; overflow: visible; }
   .builder-chat { min-height: 720px; border-right: 0; border-bottom: 1px solid #303136; }
   .builder-canvas { min-height: 680px; }
@@ -349,6 +396,7 @@ button, input, textarea, select { font: inherit; }
   .builder-thread { padding: 27px 18px; }
   .builder-composer { width: calc(100% - 24px); }
   .builder-intro h1 { font-size: 2.35rem; }
+  .studio-main .page-head { align-items: flex-start; }
 }
 
 .rail-logo, .studio-brand, .workspace-select, .new-project-link,

@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Unified onboarding and the authenticated application under the same StudioLayout. Workspace navigation remains available on small screens, and dashboard tables, cards, forms, and status messages share the builder’s dark theme. Organization creation returns to the builder. Unconnected sections explicitly report their integration state.
+
 - Removed the fabricated dashboard greeting and bundled sample artifact. The conversation now starts empty. A user-selected HTML file can be opened, edited, previewed in a sandbox, copied or downloaded during the current page session. Objective compilation still uses the existing authenticated API.
 
 - Updated the shared login and signup design to use the supplied `login.png` as an image-only desktop panel. The form panel uses a black background, white text and white buttons with black labels.
@@ -42,6 +44,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Shared workspace smoke test verified 14 authenticated routes. A synthetic local organization was created through the existing API and its name and Engineering Director appeared in Builder and Workforce. Typecheck, lint, and the 12 unit tests passed.
 
 - Empty dashboard verification: typecheck and all 12 unit tests passed. An authenticated local dashboard response showed the HTML attachment control and no sample conversation or starter artifact.
 

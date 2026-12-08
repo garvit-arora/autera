@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, CheckCircle2, FlaskConical } from "lucide-react";
+import { Activity, Boxes, FlaskConical } from "lucide-react";
 import { database } from "@autera/database";
 import { readSession } from "@/lib/session";
 
@@ -26,6 +26,16 @@ export default async function MissionControlPage() {
     {error && <div className="notice">Database is unconfigured or unavailable: {error}</div>}
     <section className="stats" aria-label="Factory summary"><div className="stat-card"><div className="stat-label">Active factory</div><div className="stat-value mono">{data?.factoryVersion ? `v${data.factoryVersion}` : "—"}</div><div className="stat-foot">immutable configuration</div></div><div className="stat-card"><div className="stat-label">Work in progress</div><div className="stat-value mono">{data ? data.runningTasks : "—"}</div><div className="stat-foot">running or verifying</div></div><div className="stat-card"><div className="stat-label">Pending tasks</div><div className="stat-value mono">{data ? data.pendingTasks : "—"}</div><div className="stat-foot">queued, assigned or blocked</div></div><div className="stat-card"><div className="stat-label">Recorded spend</div><div className="stat-value mono">{data ? `$${(Number(data.spendMicros) / 1_000_000).toFixed(2)}` : "—"}</div><div className="stat-foot">provider-reported + reconciled</div></div></section>
     <section className="dashboard-grid"><article className="card"><div className="card-head"><h2>Recent execution</h2><span className="tag">ledger</span></div><div className="card-body activity">{data?.events.length ? data.events.map((event, index) => <div className="activity-row" key={`${event.created_at.toISOString()}-${index}`}><span className="activity-icon"><Activity size={13}/></span><p>{event.event_type}<br/><span>Observable execution event</span></p><span className="mono">{event.created_at.toLocaleTimeString()}</span></div>) : <div className="empty"><div><strong>No execution evidence yet</strong><p>Compile an objective and dispatch a configured isolated worker. Activity will appear only after real events are persisted.</p></div></div>}</div></article>
-      <div style={{ display: "grid", gap: 12 }}><article className="card"><div className="card-head"><h2>Verification</h2><CheckCircle2 size={15}/></div><div className="card-body"><div className="empty" style={{ minHeight: 120 }}><div><strong>No completed checks</strong><p>Verification outcomes will derive from worker evidence.</p></div></div></div></article><article className="card"><div className="card-head"><h2>Active experiments</h2><FlaskConical size={15}/></div><div className="card-body"><div className="empty" style={{ minHeight: 120 }}><div><strong>No experiment running</strong><p>Candidate comparisons require real benchmark runs.</p></div></div></div></article></div></section>
+      <div className="config-list">
+        <Link className="card studio-card-link" href="/app/tasks">
+          <div className="card-head"><h2>Task Factory</h2><Boxes size={16} aria-hidden="true"/></div>
+          <div className="card-body">Review objectives and task status.</div>
+        </Link>
+        <Link className="card studio-card-link" href="/app/evolution">
+          <div className="card-head"><h2>Evolution Lab</h2><FlaskConical size={16} aria-hidden="true"/></div>
+          <div className="card-body">Review factory versions and experiments.</div>
+        </Link>
+      </div>
+    </section>
   </main>;
 }
