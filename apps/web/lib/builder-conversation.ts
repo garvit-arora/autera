@@ -1,17 +1,17 @@
 import "server-only";
 import { z } from "zod";
-import { createInferenceProvider, resolvePlanningModel } from "@autera/ai-gateway";
+import { createInferenceProvider, resolvePlanningModel, type ConversationMessage } from "@autera/ai-gateway";
 import { database } from "@autera/database";
 import { redactSecrets } from "@autera/security";
 import { loadBuilderChat } from "@/lib/builder-history";
+import { isGreeting } from "@/lib/builder-greeting";
 
 const estimate = 50_000;
-const replySchema = z.object({ reply: z.string().trim().min(1).max(7000) });
-export const isGreeting = (value: string) => /^(hi|hey|hello|hiya|yo|good (morning|afternoon|evening))[!.?\s]*$/i.test(value);
+const chatReply = z.string().trim().min(1).max(7000);
 
 export async function replyToBuilder(userId: string, organizationId: string, chatId: string, turnId: string, prompt: string) {
   if (isGreeting(prompt)) {
-    return Response.json({ reply: "Hi! What are you working on? You can ask a question here, or switch to Plan workflow to draft tasks for review." });
+    return Response.json({ reply: "Hi! How can I help you today?" });
   }
   const provider = createInferenceProvider();
   const model = resolvePlanningModel();
@@ -41,18 +41,20 @@ export async function replyToBuilder(userId: string, organizationId: string, cha
   if (!budgetDate) return Response.json({ error: { message: "Your organization does not have enough daily budget for a chat reply." } }, { status: 409 });
 
   const context = chat.turns.filter(turn => turn.id !== turnId && turn.mode === "chat" && turn.status === "success").slice(-6)
-    .map(turn => ({ prompt: turn.prompt.slice(0, 1200), reply: turn.reply?.slice(0, 1200) }));
+    .flatMap((turn): ConversationMessage[] => turn.reply ? [
+      { role: "user", content: turn.prompt.slice(0, 1200) },
+      { role: "assistant", content: turn.reply.slice(0, 1200) },
+    ] : []);
   let reply: string;
   let usage;
   try {
-    const result = await provider.generateStructured({
+    const result = await provider.generateText({
       model,
-      schema: replySchema,
       maxTokens: 1500,
-      system: "You are Autera's conversational engineering assistant. Answer the request in plain text in the reply field. You have no execution tools. Do not claim to create tasks, modify code, or start work. If the user wants an executable plan, suggest the Plan workflow option.",
-      prompt: JSON.stringify({ priorConversation: context, message: redactSecrets(prompt) }),
+      system: "You are Autera's conversational assistant. Reply directly in the user's language, in a natural and concise style. Use plain text and short paragraphs. Match the detail to the question. You do not have execution tools. Only suggest Plan workflow if the user specifically asks to create tasks in Autera.",
+      messages: [...context, { role: "user", content: redactSecrets(prompt) }],
     });
-    reply = result.value.reply;
+    reply = chatReply.parse(result.value.slice(0, 7000));
     usage = result.usage;
   } catch {
     await sql.begin(async transaction => {

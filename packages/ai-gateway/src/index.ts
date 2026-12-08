@@ -3,9 +3,12 @@ import { z, type ZodType } from "zod";
 
 export interface InferenceUsage { inputTokens: number; outputTokens: number; totalTokens: number; providerReported: boolean }
 export interface StructuredInferenceResult<T> { value: T; usage: InferenceUsage; model: string; durationMs: number; requestId?: string }
+export type ConversationMessage = { role: "user" | "assistant"; content: string };
+type CompletionOptions = { model: string; system: string; timeoutMs?: number; maxTokens?: number };
 
 export interface InferenceProvider {
   isConfigured(): boolean;
+  generateText(input: CompletionOptions & { messages: ConversationMessage[] }): Promise<StructuredInferenceResult<string>>;
   generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number; maxTokens?: number }): Promise<StructuredInferenceResult<T>>;
 }
 
@@ -47,6 +50,20 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
   isConfigured(): boolean { return Boolean(this.config.apiKey && this.config.baseURL); }
 
   async generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number; maxTokens?: number }): Promise<StructuredInferenceResult<T>> {
+    const response = await this.complete({
+      ...input,
+      system: `${input.system}\nReturn one JSON object matching this schema:\n${JSON.stringify(z.toJSONSchema(input.schema))}`,
+      messages: [{ role: "user", content: input.prompt }],
+    }, true);
+    const normalized = response.value.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    return { ...response, value: input.schema.parse(JSON.parse(normalized)) };
+  }
+
+  generateText(input: CompletionOptions & { messages: ConversationMessage[] }): Promise<StructuredInferenceResult<string>> {
+    return this.complete(input, false);
+  }
+
+  private async complete(input: CompletionOptions & { messages: ConversationMessage[] }, structured: boolean): Promise<StructuredInferenceResult<string>> {
     if (!this.isConfigured()) throw new Error(`${this.kind} inference provider is not configured`);
     const started = performance.now();
     const client = new OpenAI({
@@ -58,20 +75,15 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
     });
     const response = await client.chat.completions.create({
       model: input.model,
-      ...(input.maxTokens ? this.kind === "tinker" ? { max_tokens: input.maxTokens } : { max_completion_tokens: input.maxTokens } : {}),
-      ...(this.kind === "tinker" ? {} : { response_format: { type: "json_object" } as const }),
-      temperature: 0,
-      messages: [
-        { role: "system", content: `${input.system}\nReturn one JSON object matching this schema:\n${JSON.stringify(z.toJSONSchema(input.schema))}` },
-        { role: "user", content: input.prompt }
-      ]
+      ...(input.maxTokens ? { max_completion_tokens: input.maxTokens } : {}),
+      ...(structured && this.kind !== "tinker" ? { response_format: { type: "json_object" } as const } : {}),
+      ...(structured ? { temperature: 0 } : {}),
+      messages: [{ role: "system", content: input.system }, ...input.messages]
     });
-    const content = response.choices[0]?.message.content;
-    if (!content) throw new Error(`${this.kind} returned no structured content`);
-    const normalized = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    const parsed = input.schema.parse(JSON.parse(normalized));
+    const content = response.choices[0]?.message.content?.trim();
+    if (!content) throw new Error(`${this.kind} returned no answer text`);
     return {
-      value: parsed,
+      value: content,
       model: response.model,
       durationMs: Math.round(performance.now() - started),
       requestId: response._request_id ?? undefined,

@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Updated builder replies with white Geist text, preserved paragraph spacing, a short entrance animation for new replies, and a copy action. The chat path now requests plain text from inference providers while the workflow planner continues to validate structured plans. Expanded the greeting guard to cover longer social greetings in both modes.
+
 - Separated builder conversation from explicit workflow planning. Chat accepts two-character prompts. Greetings get a local reply without provider calls, budget reservations, objectives, or tasks. Planning generates a model-derived, validated task DAG for review and records an immutable hashed snapshot. Version History links existing factory, workflow, artifact, agent-session and verification-commit records. Onboarding matches the black dashboard and the builder's top header is removed.
 
 - Split the studio sidebar into an icon-only feature rail with hover/focus labels and a saved-chat list. Builder prompts and compiler replies are stored in private, per-user PostgreSQL history, with organization membership checks, request replay protection, and reloadable chat URLs. Narrowed the centered composer to 730px at desktop widths. Documented local Inkling 2 Small configuration and aligned the Tinker adapter with its text-only JSON enforcement behavior.
@@ -56,6 +58,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Verified the exact reported greeting and two related variants returned conversational replies in Plan workflow mode without creating tasks. A short live Tinker chat returned plain text and persisted its reply. Added eight greeting regression cases, including prompts that begin with a greeting but contain real work. Typecheck, lint, all 20 unit tests, and the production build passed.
 
 - Applied `0006_builder_modes_and_workflow_revisions` locally. An authenticated smoke test sent `hi` in Chat and Plan modes, verified both were saved as Chat, and confirmed there were no tasks or budget entries. The initial factory appeared in Version History. Typecheck, lint, and 12 tests passed. No paid inference call was made during this check.
 

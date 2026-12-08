@@ -399,7 +399,7 @@ button, input, textarea, select { font: inherit; }
 
 .rail-logo, .studio-brand, .workspace-select, .new-project-link,
 .studio-rail .rail-link, .chat-row, .studio-sidebar-foot,
-.builder-pane-head, .builder-intro > *, .builder-message,
+.builder-pane-head, .builder-intro > *,
 .artifact-card, .builder-composer, .code-stage, .preview-stage {
   animation: studio-enter 260ms cubic-bezier(.2,.8,.2,1) backwards;
 }
@@ -414,6 +414,30 @@ button, input, textarea, select { font: inherit; }
 .studio-shell :is(.card-head, .data-table th, .tag) { background: #171717; }
 .studio-shell .data-table tbody tr:hover { background: #1c1c1c; }
 .builder-chat .builder-compose-area { width: min(100% - 36px, 730px); margin: 0 auto 14px; }
+.builder-chat { font-family: Geist, system-ui, "Segoe UI", sans-serif; }
+.builder-chat .message-list { max-width: 730px; padding-top: clamp(18px, 4vh, 52px); gap: 34px; }
+.builder-chat .builder-message { max-width: 100%; gap: 12px; }
+.builder-chat .builder-message.user { max-width: min(84%, 550px); }
+.builder-chat .builder-message.user > div { background: #202020; border: 1px solid #303030; border-radius: 17px; padding: 10px 15px; }
+.builder-chat .builder-message > div { min-width: 0; }
+.builder-chat .message-avatar { color: #d8d8df; background: transparent; }
+.builder-chat .builder-speaker { color: #fff; font-size: .9rem; font-weight: 600; }
+.builder-chat .builder-message .builder-reply-text {
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.builder-chat .builder-message.user .builder-reply-text { margin: 0; line-height: 1.5; }
+.builder-chat .builder-message.error .builder-reply-text { color: #fff; }
+.builder-message-new { animation: builder-reply-in 220ms cubic-bezier(.2,.65,.3,1) both; }
+@keyframes builder-reply-in { from { opacity: 0; transform: translateY(6px); } }
+.builder-chat .builder-message .builder-reply-pending { color: #aeb0b7; font-size: .875rem; }
+.builder-reply-actions { display: flex; margin-top: 7px; }
+.builder-reply-actions button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; color: #aeb0b7; }
+.builder-reply-actions button:hover { color: #fff; background: #262626; }
+.builder-chat .builder-composer textarea { font-family: inherit; }
 .builder-empty .builder-thread { display: none; }
 .builder-empty .builder-compose-area { margin-block: auto; }
 .builder-compose-area h1 {

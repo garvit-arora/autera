@@ -11,6 +11,7 @@ type Message = {
   text?: string;
   state?: "error" | "success";
   planned?: boolean;
+  fresh?: boolean;
   artifact?: Artifact;
 };
 type SavedTurn = { id: string; prompt: string; reply: string | null; status: "pending" | "success" | "error"; mode: "chat" | "plan" };
@@ -34,10 +35,12 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
   ]));
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedReply, setCopiedReply] = useState<number>();
   const [editing, setEditing] = useState(false);
   const [fileError, setFileError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const promptInput = useRef<HTMLTextAreaElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
   const organization = organizations[0];
   const [intent, setIntent] = useState<"chat" | "plan">("chat");
   const canSend = Boolean(organization) && prompt.trim().length >= 2 && !busy;
@@ -49,6 +52,11 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
     field.style.height = "auto";
     field.style.height = field.scrollHeight + "px";
   }, [prompt]);
+
+  useLayoutEffect(() => {
+    const list = thread.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages.length, busy]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +84,7 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
           text: reply ?? result.error?.message ?? "No reply has been saved for this request.",
           state: status === "pending" ? undefined : status,
           planned: result.history?.mode === "plan",
+          fresh: true,
         }]);
         const location = new URL(window.location.href);
         if (location.pathname === "/app/builder" && (location.searchParams.get("chat") ?? undefined) === chatId) {
@@ -150,17 +159,27 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function copyReply(index: number, reply: string) {
+    try {
+      await navigator.clipboard.writeText(reply);
+      setCopiedReply(index);
+      setFileError("");
+    } catch {
+      setFileError("Clipboard access is unavailable.");
+    }
+  }
+
   return (
     <main className={"builder-workspace " + (artifact ? "canvas-open" : "canvas-closed")}>
       <section className={empty ? "builder-chat builder-empty" : "builder-chat"} aria-label="Product conversation">
-        <div className="builder-thread">
+        <div className="builder-thread" ref={thread}>
           <div className="message-list" aria-live="polite">
             {messages.map((message, index) => (
-              <div className={"builder-message " + message.role + " " + (message.state ?? "")} key={index}>
-                {message.role === "assistant" && <span className="message-avatar">A</span>}
+              <div className={`builder-message ${message.role} ${message.state ?? ""} ${message.fresh ? "builder-message-new" : ""}`} key={index}>
+                {message.role === "assistant" && <span className="message-avatar" aria-hidden="true"><Code2 size={20}/></span>}
                 <div>
-                  <strong>{message.role === "assistant" ? "Autera" : "You"}</strong>
-                  {message.text && <p>{message.text}</p>}
+                  <strong className={message.role === "user" ? "sr-only" : "builder-speaker"}>{message.role === "assistant" ? "Autera" : "You"}</strong>
+                  {message.text && <p className="builder-reply-text">{message.text}</p>}
                   {message.artifact && <button className="artifact-card" type="button"
                     onClick={() => { if (message.artifact) toggleArtifact(message.artifact); }}
                     aria-expanded={artifact?.id === message.artifact.id}>
@@ -168,10 +187,19 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
                     <span><strong>{message.artifact.name}</strong><small>{artifact?.id === message.artifact.id ? "Close file" : "Open code and preview"}</small></span>
                   </button>}
                   {message.state === "success" && message.planned && <Link href="/app/tasks">Review proposed tasks</Link>}
+                  {message.role === "assistant" && message.text && message.state !== "error" && <div className="builder-reply-actions">
+                    <button type="button" aria-label={copiedReply === index ? "Reply copied" : "Copy reply"} title="Copy reply"
+                      onClick={() => { void copyReply(index, message.text ?? ""); }}>
+                      {copiedReply === index ? <Check size={16}/> : <Copy size={16}/>}
+                    </button>
+                  </div>}
                 </div>
               </div>
             ))}
-            {busy && <p className="thinking"><LoaderCircle size={15}/>{intent === "plan" ? "Preparing a workflow…" : "Preparing a reply…"}</p>}
+            {busy && <div className="builder-message assistant builder-message-new">
+              <span className="message-avatar" aria-hidden="true"><Code2 size={20}/></span>
+              <div><strong className="builder-speaker">Autera</strong><p className="builder-reply-pending">{intent === "plan" ? "Preparing a workflow…" : "Thinking…"}</p></div>
+            </div>}
           </div>
         </div>
         <div className="builder-compose-area">

@@ -7,7 +7,8 @@ import { database } from "@autera/database";
 import { readSession } from "@/lib/session";
 import { apiError } from "@/lib/http";
 import { beginBuilderTurn, finishBuilderTurn } from "@/lib/builder-history";
-import { isGreeting, replyToBuilder } from "@/lib/builder-conversation";
+import { replyToBuilder } from "@/lib/builder-conversation";
+import { isGreeting } from "@/lib/builder-greeting";
 
 const RequestSchema = z.object({ organizationId: z.string().uuid(), title: z.string().trim().min(2).max(160), statement: z.string().trim().min(2).max(8000), priority: z.coerce.number().int().min(0).max(100).default(50), chatId: z.string().uuid().optional(), mode: z.enum(["chat", "plan"]).optional() });
 const estimateMicros = 250_000n;
