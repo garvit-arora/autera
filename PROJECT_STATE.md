@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Updated the shared login and signup design to use the supplied `login.png` as an image-only desktop panel. The form panel uses a black background, white text and white buttons with black labels.
+
 - Moved the @ prefix to the GitHub username field and replaced auth input focus rings with a background change. Signup and login now lead to the builder, with a native POST fallback that keeps credentials out of URLs. The builder has filterable workspace navigation, a compact conversation pane, and highlighted code in the artifact panel.
 
 - Unified `/login` and `/signup` under the same AuthPage layout. Login exposes email and password. Signup collects full name, email, password, and an optional self-reported GitHub username. Migration `0003_github_username` stores the handle separately from verified OAuth identity.
