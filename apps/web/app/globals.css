@@ -447,6 +447,7 @@ button, input, textarea, select { font: inherit; }
 .builder-chat .builder-composer textarea:focus { outline: none; }
 .builder-chat .builder-composer:focus-within { border-color: #525252; }
 .builder-chat .composer-send:not([disabled]) { background: #efefef; color: #000; }
+.builder-intent { margin-right: 8px; padding: 4px 7px; border: 1px solid #393939; border-radius: 6px; background: #1f1f1f; color: #eee; font-size: .82rem; }
 .builder-prompt-help { min-height: 20px; margin: 6px 0 0; text-align: center; color: #999; font-size: .78rem; }
 .builder-prompt-help a { color: #c6d0ff; text-decoration: underline; text-underline-offset: 3px; }
 .studio-shell :is(.builder-thread, .studio-sidebar, .code-stage, .artifact-editor) { scrollbar-width: thin; scrollbar-color: #525252 #111; }

@@ -6,7 +6,7 @@ export interface StructuredInferenceResult<T> { value: T; usage: InferenceUsage;
 
 export interface InferenceProvider {
   isConfigured(): boolean;
-  generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number }): Promise<StructuredInferenceResult<T>>;
+  generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number; maxTokens?: number }): Promise<StructuredInferenceResult<T>>;
 }
 
 export type InferenceProviderKind = "netlify" | "openrouter" | "tinker" | "openai-compatible";
@@ -46,7 +46,7 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
   constructor(private readonly config: InferenceProviderConfig = resolveInferenceProviderConfig()) { this.kind = config.kind; }
   isConfigured(): boolean { return Boolean(this.config.apiKey && this.config.baseURL); }
 
-  async generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number }): Promise<StructuredInferenceResult<T>> {
+  async generateStructured<T>(input: { model: string; system: string; prompt: string; schema: ZodType<T>; timeoutMs?: number; maxTokens?: number }): Promise<StructuredInferenceResult<T>> {
     if (!this.isConfigured()) throw new Error(`${this.kind} inference provider is not configured`);
     const started = performance.now();
     const client = new OpenAI({
@@ -58,6 +58,7 @@ export class OpenAiCompatibleProvider implements InferenceProvider {
     });
     const response = await client.chat.completions.create({
       model: input.model,
+      ...(input.maxTokens ? this.kind === "tinker" ? { max_tokens: input.maxTokens } : { max_completion_tokens: input.maxTokens } : {}),
       ...(this.kind === "tinker" ? {} : { response_format: { type: "json_object" } as const }),
       temperature: 0,
       messages: [

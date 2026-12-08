@@ -10,9 +10,10 @@ type Message = {
   role: "assistant" | "user";
   text?: string;
   state?: "error" | "success";
+  planned?: boolean;
   artifact?: Artifact;
 };
-type SavedTurn = { id: string; prompt: string; reply: string | null; status: "pending" | "success" | "error" };
+type SavedTurn = { id: string; prompt: string; reply: string | null; status: "pending" | "success" | "error"; mode: "chat" | "plan" };
 
 const previewPolicy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; form-action \'none\'; base-uri \'none\'">';
 const maxFileSize = 1024 * 1024;
@@ -29,7 +30,7 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<Message[]>(() => initialTurns.flatMap((turn): Message[] => [
     { role: "user", text: turn.prompt },
-    { role: "assistant", text: turn.reply ?? "No reply has been saved for this request.", state: turn.status === "pending" ? undefined : turn.status },
+    { role: "assistant", text: turn.reply ?? "No reply has been saved for this request.", state: turn.status === "pending" ? undefined : turn.status, planned: turn.mode === "plan" },
   ]));
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -38,7 +39,8 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
   const fileInput = useRef<HTMLInputElement>(null);
   const promptInput = useRef<HTMLTextAreaElement>(null);
   const organization = organizations[0];
-  const canSend = Boolean(organization) && prompt.trim().length >= 20 && !busy;
+  const [intent, setIntent] = useState<"chat" | "plan">("chat");
+  const canSend = Boolean(organization) && prompt.trim().length >= 2 && !busy;
   const empty = messages.length === 0;
 
   useLayoutEffect(() => {
@@ -61,11 +63,11 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
       const response = await fetch("/api/v1/objectives/compile", {
         method: "POST",
         headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-        body: JSON.stringify({ organizationId: organization.id, title: value.slice(0, 120), statement: value, priority: 50, chatId: selectedChat }),
+        body: JSON.stringify({ organizationId: organization.id, title: value.slice(0, 120), statement: value, priority: 50, chatId: selectedChat, mode: intent }),
       });
       const result = await response.json() as {
         error?: { message?: string };
-        history?: { chatId: string; reply: string | null; status: SavedTurn["status"] };
+        history?: { chatId: string; reply: string | null; status: SavedTurn["status"]; mode: SavedTurn["mode"] };
       };
       if (result.history) {
         const { reply, status } = result.history;
@@ -73,6 +75,7 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
           role: "assistant",
           text: reply ?? result.error?.message ?? "No reply has been saved for this request.",
           state: status === "pending" ? undefined : status,
+          planned: result.history?.mode === "plan",
         }]);
         const location = new URL(window.location.href);
         if (location.pathname === "/app/builder" && (location.searchParams.get("chat") ?? undefined) === chatId) {
@@ -150,10 +153,6 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
   return (
     <main className={"builder-workspace " + (artifact ? "canvas-open" : "canvas-closed")}>
       <section className={empty ? "builder-chat builder-empty" : "builder-chat"} aria-label="Product conversation">
-        <header className="builder-pane-head">
-          <div><strong>Product workspace</strong>{organization && <span>{organization.name}</span>}</div>
-          {!organization && <Link href="/onboarding">Set up organization</Link>}
-        </header>
         <div className="builder-thread">
           <div className="message-list" aria-live="polite">
             {messages.map((message, index) => (
@@ -168,11 +167,11 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
                     <span className="artifact-icon"><Code2 size={22}/></span>
                     <span><strong>{message.artifact.name}</strong><small>{artifact?.id === message.artifact.id ? "Close file" : "Open code and preview"}</small></span>
                   </button>}
-                  {message.state === "success" && <Link href="/app/tasks">Open Task Factory</Link>}
+                  {message.state === "success" && message.planned && <Link href="/app/tasks">Review proposed tasks</Link>}
                 </div>
               </div>
             ))}
-            {busy && <p className="thinking"><LoaderCircle size={15}/>Compiling objective…</p>}
+            {busy && <p className="thinking"><LoaderCircle size={15}/>{intent === "plan" ? "Preparing a workflow…" : "Preparing a reply…"}</p>}
           </div>
         </div>
         <div className="builder-compose-area">
@@ -185,7 +184,7 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
               if (canSend) event.currentTarget.form?.requestSubmit();
             }}
             placeholder="Describe what you want to build…"
-            aria-label="Product prompt" aria-describedby="builder-prompt-help" minLength={20} maxLength={8000} rows={1}/>
+            aria-label="Product prompt" aria-describedby="builder-prompt-help" minLength={2} maxLength={8000} rows={1}/>
           {fileError && <p className="builder-file-error" role="alert">{fileError}</p>}
           <div>
             <input ref={fileInput} type="file" accept=".html,.htm,text/html" hidden onChange={event => {
@@ -194,6 +193,10 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
               if (file) void attachFile(file);
             }}/>
             <button className="builder-attach" type="button" onClick={() => fileInput.current?.click()} aria-label="Attach HTML file" title="Attach HTML file"><Paperclip size={18}/></button>
+            <select className="builder-intent" aria-label="Prompt mode" value={intent} disabled={busy}
+              onChange={event => setIntent(event.target.value === "plan" ? "plan" : "chat")}>
+              <option value="chat">Chat</option><option value="plan">Plan workflow</option>
+            </select>
             <button className="composer-send" type="submit" disabled={!canSend} aria-label="Send prompt">
               {busy ? <LoaderCircle size={18}/> : <Send size={18}/>}
             </button>
@@ -201,8 +204,9 @@ export function ProductBuilder({ organizations, inferenceReady, chatId, initialT
         </form>
         <p id="builder-prompt-help" className="builder-prompt-help">{!organization
           ? <Link href="/onboarding">Set up an organization to send objectives</Link>
-          : !inferenceReady ? <Link href="/docs#local-ai">Connect an AI provider to compile saved prompts</Link>
-            : prompt.length > 0 && prompt.trim().length < 20 ? "Use at least 20 characters." : "Enter to send · Shift+Enter for a new line"}</p>
+          : intent === "plan" ? "Describe a goal in at least 20 characters. Autera proposes tasks for review."
+            : !inferenceReady ? <Link href="/docs#local-ai">Connect an AI provider for model replies</Link>
+              : "Enter to send · Shift+Enter for a new line"}</p>
         </div>
       </section>
       {artifact && <section className="builder-canvas" aria-label={artifact.name + " code and preview"}>

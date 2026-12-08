@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity, BadgeCheck, BookOpen, Boxes, CircleDollarSign, Code2, FlaskConical,
-  GitBranch, LayoutDashboard, Menu, MessageSquareText, Plus, Settings, ShieldCheck, Users,
+  GitBranch, History, LayoutDashboard, Menu, MessageSquareText, Plus, Settings, ShieldCheck, Users,
 } from "lucide-react";
 
 const features = [
@@ -17,6 +17,7 @@ const features = [
   ["Knowledge", "/app/knowledge", BookOpen],
   ["Verification", "/app/verification", BadgeCheck],
   ["Evolution Lab", "/app/evolution", FlaskConical],
+  ["Version history", "/app/history", History],
   ["Budget", "/app/budget", CircleDollarSign],
   ["Approvals", "/app/approvals", ShieldCheck],
   ["Settings", "/app/settings", Settings],

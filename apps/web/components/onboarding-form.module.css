@@ -1,6 +1,6 @@
 .page {
   min-height: 100dvh;
-  background: #0e1014;
+  background: #000;
   color: #f3f4f7;
   color-scheme: dark;
 }
@@ -17,8 +17,8 @@
   flex-direction: column;
   align-items: flex-start;
   padding: clamp(22px, 3.5vw, 52px);
-  border-inline-end: 1px solid #323540;
-  background: #17191f;
+  border-inline-end: 1px solid #292929;
+  background: #0d0d0d;
 }
 .backLink {
   width: 34px;
@@ -27,9 +27,9 @@
   place-items: center;
   border: 1px solid #424650;
   border-radius: 50%;
-  background: #21242c;
+  background: #151515;
 }
-.backLink:hover { background: #2d313c; }
+.backLink:hover { background: #242424; }
 .brand { margin-top: 30px; color: #f4f5f8; font-size: 1.3rem; font-weight: 720; letter-spacing: -.04em; }
 .steps { margin: 25px 0 0; padding: 0; display: grid; gap: 0; list-style: none; }
 .step { display: flex; align-items: center; min-height: 42px; gap: 10px; color: #a4a8b3; font-size: .875rem; }
@@ -66,7 +66,7 @@
   gap: 28px;
   min-width: 0;
   padding: clamp(32px, 6vw, 96px);
-  background: #111318;
+  background: #000;
 }
 .stage { animation: stage-in .24s ease-out both; }
 .stage + .stage:not([hidden]) { padding-top: 18px; border-top: 1px solid #3c404a; }
@@ -85,18 +85,18 @@
   padding: 10px 12px;
   border: 1px solid #535761;
   border-radius: 8px;
-  background: #191b21;
+  background: #151515;
   color: #f5f5f8;
   font: inherit;
   font-weight: 400;
 }
 .fields textarea { min-height: 108px; resize: vertical; }
 .fields :is(input, textarea)::placeholder { color: #a2a6b2; }
-.fields :is(input, textarea, select):focus { outline: none; background: #292b32; }
+.fields :is(input, textarea, select):focus { outline: none; background: #242424; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; }
 .actions button { min-height: 42px; padding: 0 20px; border: 1px solid transparent; border-radius: 8px; font-size: .875rem; font-weight: 650; }
-.next { min-width: 132px; background: #b8c5ff; color: #171e38; }
-.next:hover { background: #cdd6ff; }
+.next { min-width: 132px; background: #efefef; color: #000; }
+.next:hover { background: #fff; }
 .actions .previous { color: #e5e7ed; border-color: #555966; }
 .previous:hover { background: #2e323c; }
 .error { padding: 10px 12px; border: 1px solid #854d56; border-radius: 8px; background: #3c242a; color: #ffd0d7; font-size: .875rem; }
