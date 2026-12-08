@@ -294,6 +294,10 @@ button, input, textarea, select { font: inherit; }
 .studio-main .onboarding-form label { color: var(--ink); font-size: .875rem; }
 .studio-main .onboarding-form :is(input, textarea, select) { background: #17181c; border-color: var(--line); color: var(--ink); }
 .studio-main .onboarding-form :is(input, textarea, select):focus { background: #1c2030; border-color: #627ac3; outline: none; }
+.studio-onboarding .onboarding-form :is(input, textarea, select):focus {
+  background: #24252a;
+  border-color: var(--line);
+}
 .studio-main .onboarding-form :is(input, textarea)::placeholder { color: #9397a3; }
 .studio-main .form-error { background: #381f25; border-color: #72404b; color: #ffd0d7; }
 .studio-main .notice { background: #302718; border-color: #6b5733; color: #f2dbab; }
