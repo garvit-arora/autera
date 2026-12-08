@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Moved organization setup into a standalone dark onboarding page with its own progress rail and three steps. The authenticated native form fallback still submits all setup fields to the existing organization API.
+
 - Fixed organization creation before client hydration by giving onboarding a native POST action. The authenticated API accepts both form and JSON submissions, preserves idempotency, and reports slug collisions. The Next.js development allowlist now includes `127.0.0.1`.
 
 - Unified onboarding and the authenticated application under the same StudioLayout. Workspace navigation remains available on small screens, and dashboard tables, cards, forms, and status messages share the builder’s dark theme. Organization creation returns to the builder. Unconnected sections explicitly report their integration state.
@@ -46,6 +48,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Standalone onboarding rendered without the dashboard shell. Native setup created a test organization and redirected to its builder. Replay, duplicate-slug handling, typecheck, lint, 12 tests, and production build passed.
 
 - Native local onboarding created a real test organization, redirected into its builder workspace, and reported a duplicate slug after an idempotent replay. The hot-reload WebSocket returned HTTP 101 for `127.0.0.1`.
 
