@@ -1,22 +1,28 @@
 "use client";
 import { useState, type FormEvent } from "react";
 
-export function OnboardingForm() {
+export function OnboardingForm({ requestId, initialError }: { requestId: string; initialError?: string }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState(initialError);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(undefined);
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    const technologyStack = typeof values.technologyStack === "string" ? values.technologyStack : "";
-    const payload = { ...values, technologyStack: technologyStack.split(",").map((item) => item.trim()).filter(Boolean), dailyBudgetUsd: Number(values.dailyBudgetUsd), maxConcurrentWorkers: Number(values.maxConcurrentWorkers) };
+    const values = new URLSearchParams();
+    for (const [name, value] of new FormData(event.currentTarget)) {
+      if (typeof value === "string") values.set(name, value);
+    }
     try {
-      const response = await fetch("/api/v1/organizations", { method: "POST", headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() }, body: JSON.stringify(payload) });
+      const response = await fetch("/api/v1/organizations", {
+        method: "POST",
+        headers: { accept: "application/json" },
+        body: values,
+      });
       const result = await response.json() as { organization?: { slug: string }; error?: { message?: string } };
       if (!response.ok || !result.organization) throw new Error(result.error?.message ?? "Organization creation failed");
       window.location.replace("/app/builder");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Organization creation failed"); } finally { setBusy(false); }
   }
-  return <form className="onboarding-form" method="post" onSubmit={(event) => { void submit(event); }}>
+  return <form className="onboarding-form" method="post" action="/api/v1/organizations" onSubmit={(event) => { void submit(event); }}>
+    <input type="hidden" name="requestId" value={requestId} />
     <label>Organization name<input name="name" minLength={2} maxLength={100} required placeholder="Acme Engineering" /></label>
     <label>Organization slug<input name="slug" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" minLength={2} maxLength={50} required placeholder="acme-engineering" /></label>
     <label className="full">Description<textarea name="description" maxLength={1000} placeholder="What does this engineering organization build?" /></label>

@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Fixed organization creation before client hydration by giving onboarding a native POST action. The authenticated API accepts both form and JSON submissions, preserves idempotency, and reports slug collisions. The Next.js development allowlist now includes `127.0.0.1`.
+
 - Unified onboarding and the authenticated application under the same StudioLayout. Workspace navigation remains available on small screens, and dashboard tables, cards, forms, and status messages share the builder’s dark theme. Organization creation returns to the builder. Unconnected sections explicitly report their integration state.
 
 - Removed the fabricated dashboard greeting and bundled sample artifact. The conversation now starts empty. A user-selected HTML file can be opened, edited, previewed in a sandbox, copied or downloaded during the current page session. Objective compilation still uses the existing authenticated API.
@@ -44,6 +46,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Native local onboarding created a real test organization, redirected into its builder workspace, and reported a duplicate slug after an idempotent replay. The hot-reload WebSocket returned HTTP 101 for `127.0.0.1`.
 
 - Shared workspace smoke test verified 14 authenticated routes. A synthetic local organization was created through the existing API and its name and Engineering Director appeared in Builder and Workforce. Typecheck, lint, and the 12 unit tests passed.
 
