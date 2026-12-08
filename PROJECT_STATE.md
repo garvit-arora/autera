@@ -4,6 +4,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 
 ## Completed
 
+- Removed the fabricated dashboard greeting and bundled sample artifact. The conversation now starts empty. A user-selected HTML file can be opened, edited, previewed in a sandbox, copied or downloaded during the current page session. Objective compilation still uses the existing authenticated API.
+
 - Updated the shared login and signup design to use the supplied `login.png` as an image-only desktop panel. The form panel uses a black background, white text and white buttons with black labels.
 
 - Moved the @ prefix to the GitHub username field and replaced auth input focus rings with a background change. Signup and login now lead to the builder, with a native POST fallback that keeps credentials out of URLs. The builder has filterable workspace navigation, a compact conversation pane, and highlighted code in the artifact panel.
@@ -40,6 +42,8 @@ Updated: 2026-12-08 (Asia/Calcutta)
 - Required root and `docs/` documentation, environment and deployment configuration.
 
 ## Tests executed
+
+- Empty dashboard verification: typecheck and all 12 unit tests passed. An authenticated local dashboard response showed the HTML attachment control and no sample conversation or starter artifact.
 
 - Signup-to-builder smoke test on Netlify Dev returned 201 and the authenticated dashboard returned 200. Native form login redirected to the dashboard. The running dev process uses a generated session secret and Netlify’s local database proxy.
 

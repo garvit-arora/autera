@@ -220,6 +220,10 @@ button, input, textarea, select { font: inherit; }
 .builder-pane-head a:hover { text-decoration: underline; }
 .builder-chat .builder-composer { margin-bottom: 18px; }
 .builder-chat .builder-composer > div { justify-content: flex-end; }
+.builder-chat .builder-composer .builder-attach { margin-right: auto; }
+.builder-chat .builder-composer .builder-attach:hover { color: #fff; background: #35373e; }
+.builder-file-error { margin: 0 16px; color: #efa39f; font-size: .875rem; }
+.artifact-editor { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; padding: 18px 22px; background: #111214; color: #e0e1e7; font: .875rem/1.65 "SFMono-Regular", Consolas, monospace; tab-size: 2; }
 .builder-chat .composer-send:not([disabled]) { background: #3858bd; }
 .builder-chat .message-avatar { background: #222d49; color: #b5c8ff; }
 .code-stage .code-tag { color: #8ab6f5; }
